@@ -43,7 +43,25 @@ torq:product:slug:{slug}                  -> TTL in GetProductBySlugQueryHandler
 - Refresh tokens are opaque random secrets stored in PostgreSQL as SHA-256 hashes inside `refresh_tokens` with a shared `token_family_id`, delivered via `HttpOnly; SameSite=Lax` cookie (`Secure` outside Dev/Testing).
 - Every refresh revokes the spent token and issues a replacement in the same family. Presenting a previously revoked token triggers **reuse detection** in `RefreshTokenCommandHandler`, revokes the entire token family immediately, and returns `401` with `errorCode: REFRESH_TOKEN_REUSED`.
 
-## 4. Environment Isolation & QA Fault Injection
+## 4. Transactional Checkout, Idempotency & Outbox Email
+
+```text
+POST /api/v1/orders (Header: Idempotency-Key)
+  1. Missing key -> 422 IDEMPOTENCY_KEY_MISSING; same key + different payload hash -> 422 IDEMPOTENCY_PAYLOAD_MISMATCH
+  2. Identical replay -> returns saved response (X-Idempotent-Replay: true) without double-deducting stock
+  3. ReadCommitted DB transaction:
+       UPDATE products SET stock_quantity = stock_quantity - @qty, version = version + 1
+       WHERE id = @id AND stock_quantity >= @qty AND is_active = true
+     (0 rows -> rollback + 409 INSUFFICIENT_STOCK)
+  4. Charge IPaymentGateway (failure -> rollback; stock & cart preserved)
+  5. Persist Order + OrderItems snapshots + OutboxMessage("OrderConfirmed") + IdempotencyRecord + clear cart -> Commit
+  6. Post-commit Redis invalidation: INCR torq:catalog:version + DEL torq:product:slug:{slug}
+  7. OutboxEmailWorker polls pending rows and delivers HTML+Text email via MailKit SMTP (Mailpit in Dev/QA)
+```
+
+PDF invoices (`GET /api/v1/orders/{orderId}/invoice`) are rendered on demand by `QuestPdfInvoiceGenerator` behind the same ownership guard as `GetOrderByIdAsync`.
+
+## 5. Environment Isolation & QA Fault Injection
 
 When `ASPNETCORE_ENVIRONMENT=Testing`, the following QA harness hooks are enabled; outside `Testing`, they are **unregistered or forced `false`** in DI and routing:
 

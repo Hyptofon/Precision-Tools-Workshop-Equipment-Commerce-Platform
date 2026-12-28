@@ -10,10 +10,19 @@ using Torq.WebApi.Extensions;
 
 namespace Torq.WebApi.Controllers;
 
+/// <summary>
+/// Public catalog endpoints backed by PostgreSQL with Redis Cache-Aside namespace versioning.
+/// Responses include the <c>X-Cache</c> header (<c>MISS</c>, <c>HIT</c>, or <c>BYPASS</c>).
+/// </summary>
 [ApiController]
 [Route("api/v1")]
 public sealed class CatalogController(IMediator mediator) : ControllerBase
 {
+    /// <summary>Searches, filters, sorts, and paginates active products.</summary>
+    /// <param name="request">Query parameters including search, category/brand slugs, price bounds, sort, and pagination.</param>
+    /// <param name="cancellationToken">Request cancellation token.</param>
+    /// <response code="200">Paginated list of active products.</response>
+    /// <response code="400">Invalid filter, sort value, or pagination bounds (max pageSize: 48).</response>
     [HttpGet("products")]
     [ProducesResponseType<PagedResultDto<ProductSummaryDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -37,6 +46,11 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
         return Ok(result.Data);
     }
 
+    /// <summary>Returns full details for a single active product by its URL slug.</summary>
+    /// <param name="slug">Unique product URL slug (for example, <c>bosch-gsr-18v-50</c>).</param>
+    /// <param name="cancellationToken">Request cancellation token.</param>
+    /// <response code="200">Product details.</response>
+    /// <response code="404">Active product with the specified slug was not found.</response>
     [HttpGet("products/{slug}")]
     [ProducesResponseType<ProductDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -49,6 +63,8 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
         return Ok(result.Data);
     }
 
+    /// <summary>Lists all product categories ordered alphabetically.</summary>
+    /// <response code="200">List of categories.</response>
     [HttpGet("categories")]
     [ProducesResponseType<IReadOnlyList<CatalogFacetDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<CatalogFacetDto>>> ListCategories(
@@ -59,6 +75,8 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
         return Ok(result.Data);
     }
 
+    /// <summary>Lists all product brands ordered alphabetically.</summary>
+    /// <response code="200">List of brands.</response>
     [HttpGet("brands")]
     [ProducesResponseType<IReadOnlyList<CatalogFacetDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<CatalogFacetDto>>> ListBrands(

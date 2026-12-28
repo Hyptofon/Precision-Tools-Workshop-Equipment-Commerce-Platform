@@ -8,6 +8,7 @@ public interface IPasswordHasher
     bool Verify(string password, string passwordHash);
 }
 
+/// <summary>Issues signed JWT access tokens and cryptographically random opaque refresh tokens.</summary>
 public interface IAuthTokenService
 {
     (string AccessToken, DateTimeOffset ExpiresAt) CreateAccessToken(User user);
@@ -29,6 +30,7 @@ public interface IAuthRepository
 
 public sealed record RateLimitResult(bool Allowed, int RetryAfterSeconds);
 
+/// <summary>Sliding-window rate limiter protecting auth and checkout endpoints.</summary>
 public interface IRateLimiter
 {
     Task<RateLimitResult> CheckAsync(

@@ -9,6 +9,7 @@ public enum CacheLookupStatus
 
 public sealed record CacheReadResult<T>(T? Value, CacheLookupStatus Status);
 
+/// <summary>Cache-aside abstraction with graceful degradation (<see cref="CacheLookupStatus.Bypass"/>).</summary>
 public interface ICacheService
 {
     Task<CacheReadResult<T>> GetAsync<T>(string key, CancellationToken cancellationToken = default);

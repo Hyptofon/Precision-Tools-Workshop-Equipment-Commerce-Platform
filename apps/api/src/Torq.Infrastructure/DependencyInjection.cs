@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StackExchange.Redis;
 using Torq.Application.Common.Interfaces;
+using Torq.Infrastructure.Admin;
 using Torq.Infrastructure.Auth;
 using Torq.Infrastructure.Caching;
 using Torq.Infrastructure.Catalog;
@@ -48,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IAdminService, AdminService>();
         services.AddSingleton<IPaymentGateway, SimulatedPaymentGateway>();
         services.AddSingleton<IInvoicePdfGenerator, QuestPdfInvoiceGenerator>();
         services.AddSingleton<IEmailSender, MailKitEmailSender>();

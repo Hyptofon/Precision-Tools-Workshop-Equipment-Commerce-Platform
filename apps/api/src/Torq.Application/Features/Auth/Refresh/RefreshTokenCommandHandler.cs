@@ -5,6 +5,7 @@ using Torq.Domain.Entities;
 
 namespace Torq.Application.Features.Auth.Refresh;
 
+/// <summary>Rotates refresh tokens and revokes the entire token family if a spent token is replayed.</summary>
 public sealed class RefreshTokenCommandHandler(
     IAuthRepository repository,
     IAuthTokenService tokenService) : IRequestHandler<RefreshTokenCommand, AuthResultDto>

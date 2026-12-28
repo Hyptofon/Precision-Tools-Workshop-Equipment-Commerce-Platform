@@ -2,6 +2,7 @@ using Torq.Domain.Exceptions;
 
 namespace Torq.Domain.Entities;
 
+/// <summary>Line item linking a product and positive quantity inside a <see cref="Cart"/>.</summary>
 public sealed class CartItem
 {
     public Guid Id { get; private set; }

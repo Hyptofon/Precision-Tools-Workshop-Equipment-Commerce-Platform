@@ -1,5 +1,6 @@
 namespace Torq.Domain.Entities;
 
+/// <summary>Server-side shopping cart owned by a single authenticated user.</summary>
 public sealed class Cart
 {
     public Guid Id { get; private set; }

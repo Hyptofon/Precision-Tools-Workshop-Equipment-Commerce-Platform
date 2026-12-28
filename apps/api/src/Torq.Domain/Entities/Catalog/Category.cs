@@ -2,6 +2,7 @@ using Torq.Domain.Exceptions;
 
 namespace Torq.Domain.Entities;
 
+/// <summary>Product category reference entity used for catalog filtering and navigation.</summary>
 public sealed class Category
 {
     public Guid Id { get; private set; }

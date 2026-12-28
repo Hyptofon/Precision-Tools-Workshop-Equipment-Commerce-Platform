@@ -4,6 +4,7 @@ using Torq.Application.Common.Interfaces;
 
 namespace Torq.Application.Features.Auth.Me;
 
+/// <summary>Loads the current authenticated user's public profile.</summary>
 public sealed class GetCurrentUserQueryHandler(IAuthRepository repository)
     : IRequestHandler<GetCurrentUserQuery, UserProfileDto>
 {

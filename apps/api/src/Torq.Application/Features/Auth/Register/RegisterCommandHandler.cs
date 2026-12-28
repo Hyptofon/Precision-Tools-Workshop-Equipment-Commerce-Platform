@@ -6,6 +6,7 @@ using Torq.Domain.Enums;
 
 namespace Torq.Application.Features.Auth.Register;
 
+/// <summary>Creates a new customer account (ignoring any client-supplied role) and starts a refresh token family.</summary>
 public sealed class RegisterCommandHandler(
     IAuthRepository repository,
     IPasswordHasher passwordHasher,

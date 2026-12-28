@@ -6,6 +6,7 @@ using Torq.Domain.Constants;
 
 namespace Torq.Application.Features.Catalog.GetProductBySlug;
 
+/// <summary>Serves a single active product by slug using Redis cache-aside.</summary>
 public sealed class GetProductBySlugQueryHandler(
     ICatalogQueries queries,
     ICacheService cache)

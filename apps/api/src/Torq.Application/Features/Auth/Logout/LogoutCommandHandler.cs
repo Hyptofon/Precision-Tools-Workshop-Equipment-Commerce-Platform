@@ -3,6 +3,7 @@ using Torq.Application.Common.Interfaces;
 
 namespace Torq.Application.Features.Auth.Logout;
 
+/// <summary>Idempotently revokes the supplied refresh token if it exists and is still active.</summary>
 public sealed class LogoutCommandHandler(
     IAuthRepository repository,
     IAuthTokenService tokenService) : IRequestHandler<LogoutCommand>

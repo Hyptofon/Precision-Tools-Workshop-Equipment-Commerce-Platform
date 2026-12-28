@@ -4,6 +4,7 @@ using Scalar.AspNetCore;
 
 namespace Torq.WebApi.Modules;
 
+/// <summary>Configures OpenAPI generation, Swagger UI (<c>/swagger</c>), and Scalar UI (<c>/scalar/v1</c>) from XML docs.</summary>
 public static class DocsModule
 {
     public static IServiceCollection AddTorqDocs(this IServiceCollection services)

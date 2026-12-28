@@ -4,6 +4,10 @@ using Torq.Domain.Enums;
 
 namespace Torq.Infrastructure.Persistence;
 
+/// <summary>
+/// Deterministic seed data (3 users, 4 categories, 4 brands, 16 products including
+/// <c>stock=1</c> for concurrency overselling tests and <c>stock=0</c> for out-of-stock scenarios).
+/// </summary>
 public static class TorqDataSeeder
 {
     public const string CustomerEmail = "customer@torq.dev";

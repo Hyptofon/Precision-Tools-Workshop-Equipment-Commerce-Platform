@@ -7,6 +7,10 @@ using Torq.WebApi.Contracts;
 
 namespace Torq.WebApi.Filters;
 
+/// <summary>
+/// Action filter enforcing <see cref="MaxRequests"/> login attempts per <see cref="Window"/>.
+/// Honors <c>X-Test-Client-Ip</c> strictly in <c>Testing</c> so parallel 429 tests never collide.
+/// </summary>
 public sealed class LoginRateLimitFilter(
     IRateLimiter rateLimiter,
     IHostEnvironment environment) : IAsyncActionFilter

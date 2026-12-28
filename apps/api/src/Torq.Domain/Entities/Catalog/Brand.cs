@@ -2,6 +2,7 @@ using Torq.Domain.Exceptions;
 
 namespace Torq.Domain.Entities;
 
+/// <summary>Product brand reference entity used for catalog filtering and SEO metadata.</summary>
 public sealed class Brand
 {
     public Guid Id { get; private set; }

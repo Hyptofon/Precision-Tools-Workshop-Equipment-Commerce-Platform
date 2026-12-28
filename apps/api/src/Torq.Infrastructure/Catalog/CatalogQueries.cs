@@ -6,6 +6,7 @@ using Torq.Infrastructure.Persistence;
 
 namespace Torq.Infrastructure.Catalog;
 
+/// <summary>Parameterized EF Core read queries for the public catalog (PostgreSQL <c>ILike</c> search).</summary>
 public sealed class CatalogQueries(TorqDbContext db) : ICatalogQueries
 {
     public async Task<PagedResultDto<ProductSummaryDto>> ListProductsAsync(

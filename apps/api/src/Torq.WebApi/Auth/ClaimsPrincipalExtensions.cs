@@ -4,6 +4,7 @@ using Torq.Application.Common.Exceptions.Auth;
 
 namespace Torq.WebApi.Auth;
 
+/// <summary>Extracts the authenticated user identifier from JWT claims.</summary>
 public static class ClaimsPrincipalExtensions
 {
     public static Guid GetRequiredUserId(this ClaimsPrincipal user)

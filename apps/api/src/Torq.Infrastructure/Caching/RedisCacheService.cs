@@ -6,6 +6,10 @@ using Torq.Domain.Constants;
 
 namespace Torq.Infrastructure.Caching;
 
+/// <summary>
+/// Redis implementation of <see cref="ICacheService"/> with a per-operation timeout (<c>150 ms</c>)
+/// so transient Redis failures degrade gracefully to PostgreSQL (<see cref="CacheLookupStatus.Bypass"/>).
+/// </summary>
 public sealed class RedisCacheService(
     IConnectionMultiplexer redis,
     ILogger<RedisCacheService> logger) : ICacheService

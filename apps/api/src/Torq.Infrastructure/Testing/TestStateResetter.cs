@@ -6,6 +6,10 @@ using Torq.Infrastructure.Persistence;
 
 namespace Torq.Infrastructure.Testing;
 
+/// <summary>
+/// QA harness resetter that truncates tables, re-seeds deterministic data, flushes Redis, and clears Mailpit.
+/// Registered in DI exclusively when <c>ASPNETCORE_ENVIRONMENT=Testing</c>.
+/// </summary>
 public sealed class TestStateResetter(
     TorqDbContext db,
     ICacheService cache,

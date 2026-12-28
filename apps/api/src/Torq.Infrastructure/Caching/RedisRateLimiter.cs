@@ -6,6 +6,7 @@ using Torq.Domain.Constants;
 
 namespace Torq.Infrastructure.Caching;
 
+/// <summary>Redis-backed rate limiter with an in-memory fallback when Redis is unavailable.</summary>
 public sealed class RedisRateLimiter(
     IConnectionMultiplexer redis,
     ILogger<RedisRateLimiter> logger) : IRateLimiter

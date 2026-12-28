@@ -5,6 +5,7 @@ using Torq.Infrastructure.Persistence;
 
 namespace Torq.Infrastructure.Auth;
 
+/// <summary>EF Core implementation of <see cref="IAuthRepository"/> backed by PostgreSQL.</summary>
 public sealed class AuthRepository(TorqDbContext db) : IAuthRepository
 {
     public Task<User?> GetUserByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default) =>

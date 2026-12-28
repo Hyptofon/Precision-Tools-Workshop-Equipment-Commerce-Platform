@@ -2,6 +2,7 @@ using Torq.Domain.Constants;
 
 namespace Torq.Application.Common.Exceptions.Resources;
 
+/// <summary>Thrown when a requested resource does not exist or is inactive.</summary>
 public sealed class ResourceNotFoundException(string message)
     : TorqApplicationException(message, TorqErrorCodes.ResourceNotFound)
 {

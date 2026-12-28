@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { LayoutGrid, ShoppingCart, Wrench } from "lucide-react";
+import { LayoutGrid, Wrench } from "lucide-react";
 import { HeaderAuthActions } from "@/features/auth/components/HeaderAuthActions";
+import { HeaderCartLink } from "@/features/cart/components/HeaderCartLink";
 
 export function SiteHeader() {
   return (
@@ -24,13 +25,7 @@ export function SiteHeader() {
             <LayoutGrid aria-hidden="true" className="h-4 w-4" />
             <span>Каталог</span>
           </Link>
-          <Link
-            href="/cart"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
-          >
-            <ShoppingCart aria-hidden="true" className="h-4 w-4" />
-            <span>Кошик</span>
-          </Link>
+          <HeaderCartLink />
           <HeaderAuthActions />
         </nav>
       </div>

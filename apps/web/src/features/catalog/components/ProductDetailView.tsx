@@ -75,6 +75,8 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
           </p>
 
           <ProductPurchasePanel
+            productId={product.id}
+            slug={product.slug}
             price={product.price}
             inStock={product.inStock}
             stockQuantity={product.stockQuantity}

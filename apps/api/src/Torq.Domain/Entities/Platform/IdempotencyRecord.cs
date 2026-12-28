@@ -1,5 +1,6 @@
 namespace Torq.Domain.Entities;
 
+/// <summary>Stored checkout response keyed by <c>Idempotency-Key</c> to prevent duplicate orders on retries.</summary>
 public sealed class IdempotencyRecord
 {
     public string Key { get; private set; } = string.Empty;

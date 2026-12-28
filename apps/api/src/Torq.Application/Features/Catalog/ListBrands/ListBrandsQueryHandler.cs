@@ -5,6 +5,7 @@ using Torq.Domain.Constants;
 
 namespace Torq.Application.Features.Catalog.ListBrands;
 
+/// <summary>Serves brand facets via versioned Redis cache-aside.</summary>
 public sealed class ListBrandsQueryHandler(
     ICatalogQueries queries,
     ICacheService cache)

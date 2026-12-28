@@ -10,6 +10,7 @@ using Torq.Domain.Exceptions;
 
 namespace Torq.WebApi.Middleware;
 
+/// <summary>Propagates the correlation trace identifier via the <c>X-Trace-Id</c> response header.</summary>
 public sealed class TraceIdMiddleware(RequestDelegate next)
 {
     public const string HeaderName = "X-Trace-Id";
@@ -27,6 +28,7 @@ public sealed class TraceIdMiddleware(RequestDelegate next)
     }
 }
 
+/// <summary>Applies baseline HTTP security headers (CSP, X-Content-Type-Options, X-Frame-Options, Referrer/Permissions).</summary>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context)
@@ -47,6 +49,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
     }
 }
 
+/// <summary>Maps validation, domain, application, and unhandled exceptions into RFC 7807 Problem Details without leaking stack traces.</summary>
 public sealed class ExceptionHandlingMiddleware(
     RequestDelegate next,
     ILogger<ExceptionHandlingMiddleware> logger)

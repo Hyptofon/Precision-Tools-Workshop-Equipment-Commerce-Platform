@@ -5,6 +5,7 @@ using Torq.Domain.Entities;
 
 namespace Torq.Application.Features.Auth.Login;
 
+/// <summary>Verifies credentials via BCrypt and opens a new refresh token family.</summary>
 public sealed class LoginCommandHandler(
     IAuthRepository repository,
     IPasswordHasher passwordHasher,

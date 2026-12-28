@@ -7,6 +7,7 @@ using Torq.Domain.Constants;
 
 namespace Torq.Application.Features.Catalog.ListProducts;
 
+/// <summary>Serves paginated catalog listings via Redis cache-aside keyed by catalog namespace version and normalized query hash.</summary>
 public sealed class ListProductsQueryHandler(
     ICatalogQueries queries,
     ICacheService cache)

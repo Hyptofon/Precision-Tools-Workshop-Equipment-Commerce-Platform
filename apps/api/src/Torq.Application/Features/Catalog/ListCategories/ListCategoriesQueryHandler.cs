@@ -5,6 +5,7 @@ using Torq.Domain.Constants;
 
 namespace Torq.Application.Features.Catalog.ListCategories;
 
+/// <summary>Serves category facets via versioned Redis cache-aside.</summary>
 public sealed class ListCategoriesQueryHandler(
     ICatalogQueries queries,
     ICacheService cache)

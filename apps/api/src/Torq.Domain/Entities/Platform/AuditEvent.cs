@@ -1,5 +1,6 @@
 namespace Torq.Domain.Entities;
 
+/// <summary>Immutable audit log entry capturing privileged administrative mutations and correlation trace ID.</summary>
 public sealed class AuditEvent
 {
     public Guid Id { get; private set; }

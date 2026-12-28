@@ -1,5 +1,6 @@
 namespace Torq.WebApi.Auth;
 
+/// <summary>Manages reading, writing, and clearing the <c>HttpOnly; SameSite=Lax</c> refresh-token cookie.</summary>
 public sealed class AuthCookieService(IHostEnvironment environment)
 {
     public const string RefreshCookieName = "torq_refresh_token";

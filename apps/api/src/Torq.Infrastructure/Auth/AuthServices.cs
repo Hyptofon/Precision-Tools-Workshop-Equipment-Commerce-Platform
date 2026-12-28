@@ -9,6 +9,7 @@ using Torq.Domain.Entities;
 
 namespace Torq.Infrastructure.Auth;
 
+/// <summary>BCrypt password hasher using work factor 11.</summary>
 public sealed class BCryptPasswordHasher : IPasswordHasher
 {
     private const int WorkFactor = 11;
@@ -19,6 +20,7 @@ public sealed class BCryptPasswordHasher : IPasswordHasher
         BCrypt.Net.BCrypt.Verify(password, passwordHash);
 }
 
+/// <summary>JWT signing configuration bound from the <c>Jwt</c> section.</summary>
 public sealed class JwtSettings
 {
     public string Issuer { get; init; } = "torq-api";
@@ -45,6 +47,7 @@ public sealed class JwtSettings
     }
 }
 
+/// <summary>Issues HS256 JWT access tokens and SHA-256-hashed opaque refresh tokens.</summary>
 public sealed class JwtTokenService(JwtSettings settings) : IAuthTokenService
 {
     public (string AccessToken, DateTimeOffset ExpiresAt) CreateAccessToken(User user)

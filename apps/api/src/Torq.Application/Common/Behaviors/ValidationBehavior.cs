@@ -3,6 +3,7 @@ using MediatR;
 
 namespace Torq.Application.Common.Behaviors;
 
+/// <summary>MediatR pipeline behavior that executes all registered FluentValidation validators before the handler.</summary>
 public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>

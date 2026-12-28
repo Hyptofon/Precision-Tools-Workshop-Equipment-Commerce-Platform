@@ -2,6 +2,7 @@ using Torq.Domain.Enums;
 
 namespace Torq.Domain.Entities;
 
+/// <summary>Transactional outbox entry persisted atomically with order mutations for reliable async delivery.</summary>
 public sealed class OutboxMessage
 {
     public Guid Id { get; private set; }

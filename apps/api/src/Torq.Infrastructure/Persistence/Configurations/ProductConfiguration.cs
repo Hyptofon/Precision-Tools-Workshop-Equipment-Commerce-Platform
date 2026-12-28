@@ -14,6 +14,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             t.HasCheckConstraint("ck_products_stock_non_negative", "stock_quantity >= 0");
         });
         b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasColumnName("id");
         b.Property(x => x.Sku).HasColumnName("sku").HasMaxLength(64).IsRequired();
         b.HasIndex(x => x.Sku).IsUnique();
         b.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(180).IsRequired();

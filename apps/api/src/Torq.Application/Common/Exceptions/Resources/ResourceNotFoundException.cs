@@ -11,4 +11,10 @@ public sealed class ResourceNotFoundException(string message)
 
     public static ResourceNotFoundException ProductById(Guid id) =>
         new($"Product with id '{id}' was not found.");
+
+    public static ResourceNotFoundException CartItemById(Guid id) =>
+        new($"Cart item with id '{id}' was not found.");
+
+    public static ResourceNotFoundException OrderById(Guid id) =>
+        new($"Order with id '{id}' was not found.");
 }

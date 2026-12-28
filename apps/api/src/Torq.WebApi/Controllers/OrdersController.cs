@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Torq.Application.Features.Orders;
-using Torq.Application.Features.Orders.Dtos;
 using Torq.WebApi.Auth;
 using Torq.WebApi.Contracts.Orders;
 
@@ -29,22 +28,22 @@ public sealed class OrdersController(IMediator mediator) : ControllerBase
     /// <response code="422">Missing or mismatched <c>Idempotency-Key</c>.</response>
     /// <response code="502">Payment gateway failure; transaction rolled back and cart preserved.</response>
     [HttpPost]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<OrderDetailResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
-    public async Task<ActionResult<OrderDetailDto>> Checkout(
+    public async Task<ActionResult<OrderDetailResponse>> Checkout(
         [FromBody] CheckoutRequest request,
         [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
         CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
-            new CheckoutCommand(User.GetRequiredUserId(), idempotencyKey, request.ShippingAddress, request.PaymentMethod),
+            new CheckoutCommand(User.GetRequiredUserId(), idempotencyKey, request.ShippingAddress.ToDto(), request.PaymentMethod),
             cancellationToken);
 
         Response.Headers["X-Idempotent-Replay"] = result.Replayed ? "true" : "false";
-        return StatusCode(result.StatusCode, result.Order);
+        return StatusCode(result.StatusCode, result.Order.ToResponse());
     }
 
     /// <summary>Lists all orders placed by the authenticated user.</summary>
@@ -52,9 +51,12 @@ public sealed class OrdersController(IMediator mediator) : ControllerBase
     /// <returns>Orders ordered newest-first.</returns>
     /// <response code="200">User order history.</response>
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<OrderSummaryDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<OrderSummaryDto>>> ListOrders(CancellationToken cancellationToken) =>
-        Ok(await mediator.Send(new ListOrdersQuery(User.GetRequiredUserId()), cancellationToken));
+    [ProducesResponseType<IReadOnlyList<OrderSummaryResponse>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<OrderSummaryResponse>>> ListOrders(CancellationToken cancellationToken)
+    {
+        var orders = await mediator.Send(new ListOrdersQuery(User.GetRequiredUserId()), cancellationToken);
+        return Ok(orders.Select(o => o.ToResponse()).ToList());
+    }
 
     /// <summary>Returns full details for a single order (owner or admin only).</summary>
     /// <param name="orderId">Order identifier.</param>
@@ -64,11 +66,11 @@ public sealed class OrdersController(IMediator mediator) : ControllerBase
     /// <response code="403">Caller does not own this order and is not an admin.</response>
     /// <response code="404">Order not found.</response>
     [HttpGet("{orderId:guid}")]
-    [ProducesResponseType<OrderDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<OrderDetailResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<OrderDetailDto>> GetOrder(Guid orderId, CancellationToken cancellationToken) =>
-        Ok(await mediator.Send(new GetOrderByIdQuery(User.GetRequiredUserId(), User.IsAdmin(), orderId), cancellationToken));
+    public async Task<ActionResult<OrderDetailResponse>> GetOrder(Guid orderId, CancellationToken cancellationToken) =>
+        Ok((await mediator.Send(new GetOrderByIdQuery(User.GetRequiredUserId(), User.IsAdmin(), orderId), cancellationToken)).ToResponse());
 
     /// <summary>Downloads the generated PDF invoice for an order (owner or admin only).</summary>
     /// <param name="orderId">Order identifier.</param>

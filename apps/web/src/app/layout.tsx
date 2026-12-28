@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { AuthProvider } from "@/features/auth/hooks/AuthProvider";
+import { CartProvider } from "@/features/cart/hooks/CartProvider";
 import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
 
@@ -40,11 +41,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Перейти до основного вмісту
         </a>
         <AuthProvider>
-          <SiteHeader />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          <CartProvider>
+            <SiteHeader />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </CartProvider>
         </AuthProvider>
       </body>
     </html>

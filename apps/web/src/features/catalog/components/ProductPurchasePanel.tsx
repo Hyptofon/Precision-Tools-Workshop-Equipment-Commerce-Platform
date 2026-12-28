@@ -1,17 +1,22 @@
 import Link from "next/link";
-import { ArrowLeft, ShoppingCart } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AddToCartControls } from "@/features/cart/components/AddToCartControls";
 import { formatPriceUah } from "@/lib/formatters/currency";
 import { StockBadge } from "./StockBadge";
 
 interface ProductPurchasePanelProps {
+  productId: string;
+  slug: string;
   price: number;
   inStock: boolean;
   stockQuantity: number;
 }
 
 export function ProductPurchasePanel({
+  productId,
+  slug,
   price,
   inStock,
   stockQuantity,
@@ -25,19 +30,13 @@ export function ProductPurchasePanel({
         <StockBadge inStock={inStock} quantity={stockQuantity} />
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        {inStock ? (
-          <Button asChild size="lg" className="flex-1">
-            <Link href="/cart">
-              <ShoppingCart aria-hidden="true" className="h-4 w-4" />
-              Перейти до кошика
-            </Link>
-          </Button>
-        ) : (
-          <Button type="button" size="lg" disabled className="flex-1 bg-slate-200 text-slate-500">
-            Немає в наявності
-          </Button>
-        )}
+      <div className="mt-5 flex flex-wrap items-start gap-3">
+        <AddToCartControls
+          productId={productId}
+          slug={slug}
+          inStock={inStock}
+          stockQuantity={stockQuantity}
+        />
         <Button asChild variant="outline" size="lg">
           <Link href="/catalog">
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
@@ -46,7 +45,7 @@ export function ProductPurchasePanel({
         </Button>
       </div>
       <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
-        Додавання в кошик та оформлення замовлення з Idempotency-Key працюють через API; UI кошика та чекауту буде додано наступним PR.
+        Підсумкові суми, ПДВ та доставка розраховуються сервером. Оформлення захищене Idempotency-Key.
       </p>
     </Card>
   );

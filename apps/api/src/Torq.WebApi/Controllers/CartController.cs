@@ -1,7 +1,11 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Torq.Application.Features.Cart;
+using Torq.Application.Features.Cart.AddCartItem;
+using Torq.Application.Features.Cart.ClearCart;
+using Torq.Application.Features.Cart.GetCart;
+using Torq.Application.Features.Cart.RemoveCartItem;
+using Torq.Application.Features.Cart.UpdateCartItem;
 using Torq.WebApi.Auth;
 using Torq.WebApi.Contracts.Cart;
 

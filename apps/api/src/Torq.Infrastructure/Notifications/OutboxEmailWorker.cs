@@ -67,6 +67,20 @@ public sealed class OutboxEmailWorker(
 
                     await emailSender.SendAsync(email, subject, html, text, cancellationToken);
                 }
+                else if (message.EventType == "OrderStatusUpdated")
+                {
+                    using var doc = JsonDocument.Parse(message.PayloadJson);
+                    var root = doc.RootElement;
+                    var orderNumber = root.GetProperty("orderNumber").GetString() ?? "ORDER";
+                    var email = root.GetProperty("customerEmail").GetString() ?? "";
+                    var status = root.GetProperty("status").GetString() ?? "updated";
+
+                    var subject = $"TORQ Order {orderNumber} — Status: {status}";
+                    var text = $"Your order {orderNumber} status has been updated to: {status}.";
+                    var html = $"<h2>Order {orderNumber} updated</h2><p>New status: <strong>{status}</strong></p>";
+
+                    await emailSender.SendAsync(email, subject, html, text, cancellationToken);
+                }
 
                 message.MarkProcessed();
             }

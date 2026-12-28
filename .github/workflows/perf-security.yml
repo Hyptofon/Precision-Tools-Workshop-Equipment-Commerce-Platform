@@ -1,0 +1,56 @@
+name: TORQ Security & Performance (Manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  API_PORT: "18080"
+  WEB_PORT: "13000"
+  NEXT_PUBLIC_API_URL: "http://localhost:18080"
+
+jobs:
+  zap-and-k6:
+    name: OWASP ZAP Baseline & k6 Load Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Start isolated Docker QA stack
+        run: docker compose -f docker/docker-compose.qa.yml up -d --build --wait
+
+      - name: Run OWASP ZAP Baseline scan
+        run: |
+          mkdir -p reports
+          docker compose -f docker/docker-compose.qa.yml --profile security run --rm zap || true
+
+      - name: Reset deterministic state before k6
+        run: curl -fsS -X POST http://localhost:18080/api/v1/testing/reset
+
+      - name: Run k6 catalog load test (50 VUs HIT / 10 VUs MISS)
+        run: |
+          docker run --rm \
+            --network host \
+            -e API_BASE_URL=http://localhost:18080 \
+            -v "$PWD/qa/perf/k6:/scripts" \
+            grafana/k6:latest run /scripts/catalog-load.js
+
+      - name: Run k6 checkout load test (10 VUs)
+        run: |
+          docker run --rm \
+            --network host \
+            -e API_BASE_URL=http://localhost:18080 \
+            -v "$PWD/qa/perf/k6:/scripts" \
+            grafana/k6:latest run /scripts/checkout-load.js
+
+      - name: Run Lighthouse CI
+        run: |
+          npx -y @lhci/cli@0.14.0 autorun --config=qa/perf/lhci/lighthouserc.json
+
+      - name: Tear down Docker QA stack
+        if: always()
+        run: docker compose -f docker/docker-compose.qa.yml down -v --remove-orphans

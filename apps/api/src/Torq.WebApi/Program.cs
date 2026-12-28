@@ -14,6 +14,8 @@ using Torq.Domain.Constants;
 using Torq.Infrastructure;
 using Torq.Infrastructure.Auth;
 using Torq.Infrastructure.Persistence;
+using Torq.WebApi.Auth;
+using Torq.WebApi.Filters;
 using Torq.WebApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -98,6 +100,8 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddSingleton<AuthCookieService>();
+builder.Services.AddScoped<LoginRateLimitFilter>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

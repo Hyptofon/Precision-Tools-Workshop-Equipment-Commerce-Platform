@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Torq.Application/Torq.Application.csproj" />
+    <Project Path="src/Torq.Domain/Torq.Domain.csproj" />
+    <Project Path="src/Torq.Infrastructure/Torq.Infrastructure.csproj" />
+    <Project Path="src/Torq.WebApi/Torq.WebApi.csproj" />
+  </Folder>
+</Solution>

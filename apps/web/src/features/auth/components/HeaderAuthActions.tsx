@@ -14,7 +14,7 @@ export function HeaderAuthActions() {
     return (
       <span
         aria-label="Перевірка сесії"
-        className="inline-flex min-h-9 w-24 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-500"
+        className="inline-flex min-h-9 w-14 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-500 sm:w-24"
       >
         …
       </span>

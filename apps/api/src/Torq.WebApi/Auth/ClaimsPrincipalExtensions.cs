@@ -16,4 +16,8 @@ public static class ClaimsPrincipalExtensions
             ? userId
             : throw UnauthorizedException.InvalidAccessToken();
     }
+
+    /// <summary>Returns <c>true</c> when the authenticated principal carries the <c>admin</c> role claim.</summary>
+    public static bool IsAdmin(this ClaimsPrincipal user) =>
+        string.Equals(user.FindFirstValue("role") ?? user.FindFirstValue(ClaimTypes.Role), "admin", StringComparison.OrdinalIgnoreCase);
 }

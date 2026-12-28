@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="BOSCH PWB 600 — Складаний верстак">
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#f8fafc"/>
+  <rect width="640" height="480" fill="url(#g)"/>
+  <rect x="24" y="24" width="592" height="432" rx="18" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="48" width="132" height="32" rx="6" fill="#1d4ed8"/>
+  <text x="114" y="69" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1.2">BOSCH</text>
+  <g transform="translate(0, 10)"><rect x="190" y="205" width="260" height="28" rx="6" fill="#1d4ed8"/><path d="M225 233l-35 125M415 233l35 125M255 233l25 125M385 233l-25 125" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/><line x1="205" y1="305" x2="435" y2="305" stroke="#475569" stroke-width="10"/></g>
+  <text x="320" y="405" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">PWB 600</text>
+  <text x="320" y="432" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#475569" text-anchor="middle">Складаний верстак</text>
+</svg>

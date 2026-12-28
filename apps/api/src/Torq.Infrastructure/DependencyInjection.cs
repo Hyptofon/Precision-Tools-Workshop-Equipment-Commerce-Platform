@@ -5,6 +5,7 @@ using StackExchange.Redis;
 using Torq.Application.Common.Interfaces;
 using Torq.Infrastructure.Auth;
 using Torq.Infrastructure.Caching;
+using Torq.Infrastructure.Catalog;
 using Torq.Infrastructure.Persistence;
 using Torq.Infrastructure.Testing;
 
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddSingleton<IAuthTokenService, JwtTokenService>();
         services.AddScoped<IAuthRepository, AuthRepository>();
+        services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddSingleton<IRateLimiter, RedisRateLimiter>();
         services.AddSingleton<ICacheService, RedisCacheService>();
         services.AddScoped<ITestStateResetter, TestStateResetter>();

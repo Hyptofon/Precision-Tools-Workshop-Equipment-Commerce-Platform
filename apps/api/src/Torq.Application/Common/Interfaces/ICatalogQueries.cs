@@ -3,6 +3,7 @@ using Torq.Application.Features.Catalog.ListProducts;
 
 namespace Torq.Application.Common.Interfaces;
 
+/// <summary>Read-only catalog query port backed by PostgreSQL.</summary>
 public interface ICatalogQueries
 {
     Task<PagedResultDto<ProductSummaryDto>> ListProductsAsync(

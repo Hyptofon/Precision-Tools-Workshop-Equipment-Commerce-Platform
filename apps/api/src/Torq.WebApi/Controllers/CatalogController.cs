@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Torq.Application.Common.Exceptions.Resources;
 using Torq.Application.Features.Catalog.Dtos;
 using Torq.Application.Features.Catalog.GetProductBySlug;
 using Torq.Application.Features.Catalog.ListBrands;
@@ -20,9 +21,12 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
 {
     /// <summary>Searches, filters, sorts, and paginates active products.</summary>
     /// <param name="request">Query parameters including search, category/brand slugs, price bounds, sort, and pagination.</param>
-    /// <param name="cancellationToken">Request cancellation token.</param>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>Paginated list of matching active products.</returns>
+    /// <remarks>Results are cached per normalized query hash under <c>torq:catalog:v{ver}:list:*</c>.</remarks>
+    /// <exception cref="FluentValidation.ValidationException">Invalid filter, sort value, or pagination bounds.</exception>
     /// <response code="200">Paginated list of active products.</response>
-    /// <response code="400">Invalid filter, sort value, or pagination bounds (max pageSize: 48).</response>
+    /// <response code="400">Invalid filter, sort value, or pagination bounds.</response>
     [HttpGet("products")]
     [ProducesResponseType<PagedResultDto<ProductSummaryDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -48,7 +52,9 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
 
     /// <summary>Returns full details for a single active product by its URL slug.</summary>
     /// <param name="slug">Unique product URL slug (for example, <c>bosch-gsr-18v-50</c>).</param>
-    /// <param name="cancellationToken">Request cancellation token.</param>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>Full product details including stock status and concurrency version.</returns>
+    /// <exception cref="ResourceNotFoundException">No active product matches <paramref name="slug"/>.</exception>
     /// <response code="200">Product details.</response>
     /// <response code="404">Active product with the specified slug was not found.</response>
     [HttpGet("products/{slug}")]
@@ -64,6 +70,8 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
     }
 
     /// <summary>Lists all product categories ordered alphabetically.</summary>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>Alphabetically sorted category facets.</returns>
     /// <response code="200">List of categories.</response>
     [HttpGet("categories")]
     [ProducesResponseType<IReadOnlyList<CatalogFacetDto>>(StatusCodes.Status200OK)]
@@ -76,6 +84,8 @@ public sealed class CatalogController(IMediator mediator) : ControllerBase
     }
 
     /// <summary>Lists all product brands ordered alphabetically.</summary>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>Alphabetically sorted brand facets.</returns>
     /// <response code="200">List of brands.</response>
     [HttpGet("brands")]
     [ProducesResponseType<IReadOnlyList<CatalogFacetDto>>(StatusCodes.Status200OK)]

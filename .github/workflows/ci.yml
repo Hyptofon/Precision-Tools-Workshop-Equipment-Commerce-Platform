@@ -1,0 +1,203 @@
+name: TORQ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  API_PORT: "18080"
+  WEB_PORT: "13000"
+  NEXT_PUBLIC_API_URL: "http://localhost:18080"
+  API_BASE_URL: "http://localhost:18080"
+  WEB_BASE_URL: "http://localhost:13000"
+
+jobs:
+  api:
+    name: API Build & L1/L2 Tests (.NET 9)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Restore dependencies
+        working-directory: apps/api
+        run: dotnet restore Torq.slnx
+
+      - name: Build solution
+        working-directory: apps/api
+        run: dotnet build Torq.slnx --configuration Release --no-restore
+
+      - name: Run L1 unit tests
+        working-directory: apps/api
+        run: dotnet test tests/Torq.UnitTests/Torq.UnitTests.csproj --configuration Release --no-build --logger "trx;LogFileName=unit.trx"
+
+      - name: Run L2 integration tests (Testcontainers)
+        working-directory: apps/api
+        run: dotnet test tests/Torq.IntegrationTests/Torq.IntegrationTests.csproj --configuration Release --no-build --filter "Category=Integration" --logger "trx;LogFileName=integration.trx"
+
+  web:
+    name: Web Lint, Typecheck, Vitest & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Lint
+        working-directory: apps/web
+        run: npm run lint
+
+      - name: Typecheck
+        working-directory: apps/web
+        run: npm run typecheck
+
+      - name: Run L1 Vitest unit tests
+        working-directory: apps/web
+        run: npm test
+
+      - name: Build production bundle
+        working-directory: apps/web
+        run: npm run build
+
+  qa-e2e:
+    name: QA Full-Spectrum (L3–L9 Playwright in Docker)
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: qa/package-lock.json
+
+      - name: Install QA dependencies
+        working-directory: qa
+        run: npm ci
+
+      - name: Typecheck QA framework
+        working-directory: qa
+        run: npm run typecheck
+
+      - name: Start isolated Docker QA stack
+        run: docker compose -f docker/docker-compose.qa.yml up -d --build --wait
+
+      - name: Run Playwright L3–L9 inside Linux Docker
+        env:
+          CI: "true"
+        run: |
+          docker run --rm \
+            --add-host=host.docker.internal:host-gateway \
+            -e CI=true \
+            -e API_BASE_URL=http://localhost:18080 \
+            -e WEB_BASE_URL=http://localhost:13000 \
+            -e PG_HOST=127.0.0.1 \
+            -e PG_PORT=5432 \
+            -e REDIS_HOST=127.0.0.1 \
+            -e REDIS_PORT=6379 \
+            -e MAILPIT_API_URL=http://localhost:8025 \
+            -v "$PWD/qa:/work" \
+            -w /work \
+            mcr.microsoft.com/playwright:v1.62.1-noble \
+            bash -lc 'node scripts/docker-forward.js & FWD=$!; trap "kill $FWD 2>/dev/null || true" EXIT; sleep 1; npx playwright test'
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: qa/playwright-report
+          retention-days: 14
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: qa/allure-results
+          retention-days: 14
+
+      - name: Dump API logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.qa.yml logs --no-color --tail=200 api web
+
+      - name: Tear down Docker QA stack
+        if: always()
+        run: docker compose -f docker/docker-compose.qa.yml down -v --remove-orphans
+
+  allure-pages:
+    name: Build & Deploy Allure Report to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: [qa-e2e]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Allure results
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-results
+          path: allure-results
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21 (Allure CLI)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Generate Allure HTML report
+        run: npx -y allure-commandline@2.32.2 generate allure-results --clean -o allure-report
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

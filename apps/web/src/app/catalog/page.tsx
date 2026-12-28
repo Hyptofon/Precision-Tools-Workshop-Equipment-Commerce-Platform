@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { fetchBrands, fetchCategories, fetchProducts } from "@/features/catalog/api";
+import { CatalogEmptyState } from "@/features/catalog/components/CatalogEmptyState";
 import { CatalogErrorBanner } from "@/features/catalog/components/CatalogErrorBanner";
 import { CatalogFilters } from "@/features/catalog/components/CatalogFilters";
 import { CatalogPagination } from "@/features/catalog/components/CatalogPagination";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
-import { parseCatalogSearchParams } from "@/features/catalog/formatters";
+import { parseCatalogSearchParams } from "@/features/catalog/queryParams";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +13,7 @@ export const metadata: Metadata = {
   title: "Каталог інструменту — Bosch, Makita, DeWalt, Knipex | TORQ",
   description:
     "Професійний каталог електроінструменту, ручного та вимірювального обладнання з фільтрацією за брендами, категоріями, ціною та реальною наявністю.",
-  alternates: {
-    canonical: "/catalog",
-  },
+  alternates: { canonical: "/catalog" },
   openGraph: {
     type: "website",
     title: "Каталог інструменту — Bosch, Makita, DeWalt, Knipex | TORQ",
@@ -30,17 +28,13 @@ interface CatalogPageProps {
 }
 
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {
-  const rawParams = await searchParams;
-  const query = parseCatalogSearchParams(rawParams);
-
+  const query = parseCatalogSearchParams(await searchParams);
   const [productsResult, categoriesResult, brandsResult] = await Promise.all([
     fetchProducts(query),
     fetchCategories(),
     fetchBrands(),
   ]);
 
-  const categories = categoriesResult.data ?? [];
-  const brands = brandsResult.data ?? [];
   const paged = productsResult.data;
 
   return (
@@ -64,7 +58,11 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
 
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-3">
-          <CatalogFilters categories={categories} brands={brands} current={query} />
+          <CatalogFilters
+            categories={categoriesResult.data ?? []}
+            brands={brandsResult.data ?? []}
+            current={query}
+          />
         </div>
 
         <div className="lg:col-span-9">
@@ -84,20 +82,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
               />
             </>
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-[var(--color-surface)] p-10 text-center">
-              <h2 className="text-lg font-semibold text-[var(--color-text)]">
-                Товари за вашим запитом не знайдено
-              </h2>
-              <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-                Спробуйте змінити пошуковий рядок або скинути частину фільтрів.
-              </p>
-              <Link
-                href="/catalog"
-                className="mt-5 inline-flex min-h-10 items-center justify-center rounded-md bg-[var(--color-accent)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--color-accent-hover)]"
-              >
-                Показати всі товари
-              </Link>
-            </div>
+            <CatalogEmptyState />
           )}
         </div>
       </div>

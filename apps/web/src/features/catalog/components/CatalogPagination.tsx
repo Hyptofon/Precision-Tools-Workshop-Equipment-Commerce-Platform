@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buildCatalogQueryString } from "../formatters";
+import { buildCatalogQueryString } from "../queryParams";
 import type { CatalogQueryParams } from "../types";
 
 interface CatalogPaginationProps {

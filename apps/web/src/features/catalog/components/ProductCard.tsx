@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { formatPriceUah } from "../formatters";
+import { formatPriceUah } from "@/lib/formatters/currency";
 import type { ProductSummary } from "../types";
 import { StockBadge } from "./StockBadge";
 

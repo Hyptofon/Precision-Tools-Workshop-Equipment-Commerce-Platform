@@ -102,6 +102,10 @@ Public storefront routes (`/`, `/catalog`, `/products/[slug]`) are implemented a
   - `CartProvider` synchronizes the authenticated server-side cart with the in-memory JWT session; `HeaderCartLink` displays the live item count badge; `AddToCartControls` wires `/products/[slug]` to `POST /api/v1/cart/items` with stock-capped quantity selection.
   - `useCheckoutForm` mirrors `CheckoutCommandValidator` via Zod, guards against double-click with `isSubmitting`, sends a stable `Idempotency-Key` header per identical payload, and preserves the cart on `409 INSUFFICIENT_STOCK` / `502 PAYMENT_FAILED` / network failures.
   - On `201 Created`, `CheckoutConfirmation` displays the order number, immutable line items, payment reference, and clears local cart state.
+- **Feature-Sliced Orders Module (`src/features/orders/`):**
+  - Routes: `/account/orders` and `/account/orders/[orderId]` (marked `robots: { index: false, follow: false }`).
+  - Uses `ordersApi` (`OrdersApiService` DIP interface) over `requestJson` (`GET /api/v1/orders`, `GET /api/v1/orders/{id}`) and `src/lib/http/requestBlob.ts` (`GET /api/v1/orders/{id}/invoice` authenticated PDF download with RFC 7807 error parsing and `ObjectURL` cleanup).
+  - Reuses `orderDetailSchema` from `features/checkout/schemas.ts`; `OrderStatusBadge` pairs semantic color with localized Ukrainian text for every `OrderStatus`.
 - **SEO & Accessibility:**
   - `/robots.txt` (`app/robots.ts`) disallows `/admin`, `/checkout`, `/account`, and `/api`.
   - `/sitemap.xml` (`app/sitemap.ts`) dynamically lists `/`, `/catalog`, active categories, and active products.

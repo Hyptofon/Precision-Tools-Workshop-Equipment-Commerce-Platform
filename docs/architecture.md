@@ -97,6 +97,11 @@ Public storefront routes (`/`, `/catalog`, `/products/[slug]`) are implemented a
   - Validation & UX: `registerFormSchema` mirrors `RegisterCommandValidator`; `evaluatePasswordRules` feeds `PasswordRulesChecklist` (`aria-live="polite"`, linked via `aria-describedby`).
   - Errors & security: `parseProblemDetails` extracts RFC 7807 `errorCode`, `detail`, and `errors`, plus `Retry-After` on `429 RATE_LIMIT_EXCEEDED`; `getSafeRedirectPath` blocks open redirects (`//`, external URLs).
   - Header chrome: `HeaderAuthActions` renders login link when signed out, role-aware account/admin link + logout button when signed in.
+- **Feature-Sliced Cart & Checkout Modules (`src/features/cart/`, `src/features/checkout/`):**
+  - Routes: `/cart` and `/checkout` (marked `robots: { index: false, follow: false }`).
+  - `CartProvider` synchronizes the authenticated server-side cart with the in-memory JWT session; `HeaderCartLink` displays the live item count badge; `AddToCartControls` wires `/products/[slug]` to `POST /api/v1/cart/items` with stock-capped quantity selection.
+  - `useCheckoutForm` mirrors `CheckoutCommandValidator` via Zod, guards against double-click with `isSubmitting`, sends a stable `Idempotency-Key` header per identical payload, and preserves the cart on `409 INSUFFICIENT_STOCK` / `502 PAYMENT_FAILED` / network failures.
+  - On `201 Created`, `CheckoutConfirmation` displays the order number, immutable line items, payment reference, and clears local cart state.
 - **SEO & Accessibility:**
   - `/robots.txt` (`app/robots.ts`) disallows `/admin`, `/checkout`, `/account`, and `/api`.
   - `/sitemap.xml` (`app/sitemap.ts`) dynamically lists `/`, `/catalog`, active categories, and active products.

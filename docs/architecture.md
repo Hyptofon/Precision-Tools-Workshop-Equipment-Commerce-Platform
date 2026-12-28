@@ -130,3 +130,12 @@ When `ASPNETCORE_ENVIRONMENT=Testing`, the following QA harness hooks are enable
 - **`apps/api/tests/Torq.UnitTests` (L1):** `xUnit` + `FluentAssertions` 7.x + `NSubstitute` covering `Torq.Domain` invariants (`OrderPricingCalculator`, `OrderStateMachine`, `Product`, `Order`, `RefreshToken`) and `Torq.Application` validators/handlers (`RegisterCommandValidator`, `CheckoutCommandValidator`, `ListProductsQueryValidator`, `CreateProductCommandValidator`, `UpdateOrderStatusCommandValidator`, `RefreshTokenCommandHandler`).
 - **`apps/web/tests/unit` (L1):** `Vitest` + `jsdom` + `@testing-library/react` covering `formatPriceUah`, `parseProblemDetails`, `getSafeRedirectPath`, `evaluatePasswordRules`, Zod form schemas, `catalog/queryParams`, and `OrderStatusBadge`.
 - **`apps/api/tests/Torq.IntegrationTests` (L2, `[Trait("Category", "Integration")]`):** `WebApplicationFactory<Program>` + `Testcontainers` (`postgres:16-alpine`, `redis:7-alpine`) via shared `TorqApiFactory` collection fixture. Verifies versioned Redis cache invalidation on checkout, atomic stock deduction concurrency (`[201, 409]`, stock never negative), `Idempotency-Key` replay/mismatch (`X-Idempotent-Replay: true` / `422`), admin cancellation stock restore, and refresh token reuse family revocation (`401 REFRESH_TOKEN_REUSED`).
+
+## 9. Phase 3 Automated Testing Topology (L3 — `qa/`)
+
+- **Framework & Layout (`qa/`):** Playwright Test + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`), `Zod` contract validation, `pg` (PostgreSQL 16), `ioredis` (Redis 7), and Mailpit HTTP API client with bounded deterministic polling (zero `waitForTimeout()`).
+- **Environment Reset & Project Isolation:**
+  - `globalSetup.ts` calls `POST /api/v1/testing/reset` exactly once per run (never inside individual parallel tests).
+  - `api-parallel` project runs isolated tests using unique generated users, idempotency keys, and `X-Test-Client-Ip` headers so `429` rate-limit tests never collide.
+  - `api-serial` project (`workers: 1`) runs global catalog cache (`X-Cache: MISS -> HIT`), Redis namespace versioning (`torq:catalog:version`), admin product lifecycle (`audit_events` + `expectedVersion` concurrency), and `stock = 1` oversell/cancel-restore invariants.
+- **Shared Modules (`qa/src/`):** `config/env.ts`, `schemas/{auth,catalog,commerce,problemDetails}.schema.ts`, `clients/{pg,redis,mailpit}Client.ts`, `api/torqApi.ts`, `utils/testData.ts`, and `fixtures/qaFixtures.ts`.

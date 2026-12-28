@@ -30,12 +30,13 @@ public sealed class Order
         OrderPricingBreakdown pricing,
         string shippingAddressJson,
         string paymentReference,
-        IEnumerable<OrderItem> items)
+        IEnumerable<OrderItem> items,
+        Guid? id = null)
     {
         var now = DateTimeOffset.UtcNow;
         var order = new Order
         {
-            Id = Guid.CreateVersion7(),
+            Id = id ?? Guid.CreateVersion7(),
             OrderNumber = orderNumber,
             UserId = userId,
             Status = OrderStatus.Paid,

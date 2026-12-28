@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StackExchange.Redis;
 using Torq.Application.Common.Interfaces;
+using Torq.Infrastructure.Auth;
 using Torq.Infrastructure.Caching;
 using Torq.Infrastructure.Persistence;
 using Torq.Infrastructure.Testing;
@@ -35,6 +36,11 @@ public static class DependencyInjection
             return ConnectionMultiplexer.Connect(options);
         });
 
+        services.AddSingleton(JwtSettings.FromConfiguration(configuration));
+        services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
+        services.AddSingleton<IAuthTokenService, JwtTokenService>();
+        services.AddScoped<IAuthRepository, AuthRepository>();
+        services.AddSingleton<IRateLimiter, RedisRateLimiter>();
         services.AddSingleton<ICacheService, RedisCacheService>();
         services.AddScoped<ITestStateResetter, TestStateResetter>();
         services.AddHttpClient("mailpit", client => client.Timeout = TimeSpan.FromSeconds(5));

@@ -1,8 +1,8 @@
 # Stage 1: Install dependencies
 FROM node:22-alpine AS deps
 WORKDIR /app
-COPY package.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 
 # Stage 2: Build Next.js standalone app
 FROM node:22-alpine AS builder
@@ -10,7 +10,7 @@ WORKDIR /app
 ARG NEXT_PUBLIC_API_URL=http://localhost:8080
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 COPY --from=deps /app/node_modules ./node_modules
-COPY package.json tsconfig.json next.config.ts postcss.config.mjs ./
+COPY package.json tsconfig.json next.config.ts postcss.config.mjs eslint.config.mjs ./
 COPY src/ ./src/
 COPY public/ ./public/
 RUN npm run build

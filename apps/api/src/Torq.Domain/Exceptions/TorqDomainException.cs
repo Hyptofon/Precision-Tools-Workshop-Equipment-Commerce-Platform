@@ -1,14 +1,6 @@
 namespace Torq.Domain.Exceptions;
 
-public abstract class TorqDomainException : Exception
+public abstract class TorqDomainException(string message, string errorCode) : Exception(message)
 {
-    public string ErrorCode { get; }
-    public int HttpStatusCode { get; }
-
-    protected TorqDomainException(string message, string errorCode, int httpStatusCode)
-        : base(message)
-    {
-        ErrorCode = errorCode;
-        HttpStatusCode = httpStatusCode;
-    }
+    public string ErrorCode { get; } = errorCode;
 }

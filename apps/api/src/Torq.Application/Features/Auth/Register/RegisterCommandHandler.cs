@@ -1,9 +1,8 @@
 using MediatR;
+using Torq.Application.Common.Exceptions.Resources;
 using Torq.Application.Common.Interfaces;
-using Torq.Domain.Constants;
 using Torq.Domain.Entities;
 using Torq.Domain.Enums;
-using Torq.Domain.Exceptions;
 
 namespace Torq.Application.Features.Auth.Register;
 

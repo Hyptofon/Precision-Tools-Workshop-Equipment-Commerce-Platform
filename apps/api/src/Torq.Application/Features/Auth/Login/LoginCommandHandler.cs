@@ -1,7 +1,7 @@
 using MediatR;
+using Torq.Application.Common.Exceptions.Auth;
 using Torq.Application.Common.Interfaces;
 using Torq.Domain.Entities;
-using Torq.Domain.Exceptions;
 
 namespace Torq.Application.Features.Auth.Login;
 
@@ -17,7 +17,7 @@ public sealed class LoginCommandHandler(
 
         if (user is null || !user.IsActive || !passwordHasher.Verify(request.Password, user.PasswordHash))
         {
-            throw UnauthorizedAccessDomainException.InvalidCredentials();
+            throw UnauthorizedException.InvalidCredentials();
         }
 
         var (accessToken, accessExpiresAt) = tokenService.CreateAccessToken(user);

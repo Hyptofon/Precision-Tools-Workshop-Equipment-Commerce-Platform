@@ -1,6 +1,6 @@
 using Torq.Domain.Constants;
 
-namespace Torq.Domain.Exceptions;
+namespace Torq.Application.Common.Exceptions.Resources;
 
 public sealed class UnprocessableEntityException(string message, string errorCode)
-    : TorqDomainException(message, errorCode, 422);
+    : TorqApplicationException(message, errorCode);

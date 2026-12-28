@@ -1,7 +1,7 @@
 using MediatR;
+using Torq.Application.Common.Exceptions.Auth;
 using Torq.Application.Common.Interfaces;
 using Torq.Domain.Entities;
-using Torq.Domain.Exceptions;
 
 namespace Torq.Application.Features.Auth.Refresh;
 
@@ -13,14 +13,14 @@ public sealed class RefreshTokenCommandHandler(
     {
         if (string.IsNullOrWhiteSpace(request.RawRefreshToken))
         {
-            throw UnauthorizedAccessDomainException.RefreshTokenMissing();
+            throw UnauthorizedException.RefreshTokenMissing();
         }
 
         var incomingHash = tokenService.HashRefreshToken(request.RawRefreshToken);
         var existing = await repository.GetRefreshTokenByHashAsync(incomingHash, cancellationToken);
         if (existing is null)
         {
-            throw UnauthorizedAccessDomainException.RefreshTokenInvalid();
+            throw UnauthorizedException.RefreshTokenInvalid();
         }
 
         // Reuse detection: presenting a previously revoked token compromises the whole family.
@@ -28,14 +28,14 @@ public sealed class RefreshTokenCommandHandler(
         {
             await repository.RevokeTokenFamilyAsync(existing.TokenFamilyId, cancellationToken);
             await repository.SaveChangesAsync(cancellationToken);
-            throw UnauthorizedAccessDomainException.RefreshTokenReuseDetected();
+            throw UnauthorizedException.RefreshTokenReuseDetected();
         }
 
         if (existing.IsExpired(DateTimeOffset.UtcNow) || !existing.User.IsActive)
         {
             existing.Revoke();
             await repository.SaveChangesAsync(cancellationToken);
-            throw UnauthorizedAccessDomainException.RefreshTokenExpired();
+            throw UnauthorizedException.RefreshTokenExpired();
         }
 
         var rawNewRefresh = tokenService.GenerateRefreshToken();

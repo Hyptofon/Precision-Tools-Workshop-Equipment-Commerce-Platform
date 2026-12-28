@@ -1,6 +1,10 @@
 using System.Diagnostics;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Torq.Application.Common.Exceptions;
+using Torq.Application.Common.Exceptions.Auth;
+using Torq.Application.Common.Exceptions.External;
+using Torq.Application.Common.Exceptions.Resources;
 using Torq.Domain.Constants;
 using Torq.Domain.Exceptions;
 
@@ -69,12 +73,26 @@ public sealed class ExceptionHandlingMiddleware(
         }
         catch (TorqDomainException ex)
         {
-            await WriteProblemAsync(
-                context,
-                ex.HttpStatusCode,
-                ex.ErrorCode,
-                ex.Message,
-                ex.ErrorCode);
+            var statusCode = ex switch
+            {
+                InsufficientStockException => StatusCodes.Status409Conflict,
+                _ => StatusCodes.Status400BadRequest
+            };
+            await WriteProblemAsync(context, statusCode, ex.ErrorCode, ex.Message, ex.ErrorCode);
+        }
+        catch (TorqApplicationException ex)
+        {
+            var statusCode = ex switch
+            {
+                UnauthorizedException => StatusCodes.Status401Unauthorized,
+                ForbiddenAccessException => StatusCodes.Status403Forbidden,
+                ResourceNotFoundException => StatusCodes.Status404NotFound,
+                ConflictException => StatusCodes.Status409Conflict,
+                UnprocessableEntityException => StatusCodes.Status422UnprocessableEntity,
+                PaymentGatewayException => StatusCodes.Status502BadGateway,
+                _ => StatusCodes.Status400BadRequest
+            };
+            await WriteProblemAsync(context, statusCode, ex.ErrorCode, ex.Message, ex.ErrorCode);
         }
         catch (Exception ex)
         {

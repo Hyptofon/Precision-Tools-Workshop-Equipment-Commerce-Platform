@@ -61,7 +61,23 @@ POST /api/v1/orders (Header: Idempotency-Key)
 
 PDF invoices (`GET /api/v1/orders/{orderId}/invoice`) are rendered on demand by `QuestPdfInvoiceGenerator` behind the same ownership guard as `GetOrderByIdAsync`.
 
-## 5. Environment Isolation & QA Fault Injection
+## 5. Admin Backoffice, Optimistic Concurrency & Audit Trail
+
+All `/api/v1/admin/*` endpoints require `[Authorize(Policy = "AdminOnly")]` (`401` unauthenticated, `403` for `customer`).
+
+- **Products (`POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`):**
+  - Enforces unique `sku` and `slug` (`409 CONCURRENCY_CONFLICT`), validates `categoryId`/`brandId` existence (`404 RESOURCE_NOT_FOUND`).
+  - Updates require `expectedVersion`; stale versions return `409 CONCURRENCY_CONFLICT`.
+  - Delete performs soft-deactivation (`is_active = false`).
+  - Every mutation writes an immutable `audit_events` row (`product.created`, `product.updated`, `product.deactivated`) and invalidates Redis (`INCR torq:catalog:version` + `DEL torq:product:slug:{slug}`) post-commit.
+- **Orders (`GET /orders`, `PATCH /orders/{id}/status`):**
+  - Lifecycle transitions are validated by `OrderStateMachine` (invalid transitions return `400`).
+  - Transitioning to `cancelled` atomically restores `stock_quantity` in PostgreSQL inside the same `ReadCommitted` transaction and invalidates Redis for restored slugs.
+  - Transitioning to `shipped` or `cancelled` queues an `OrderStatusUpdated` outbox message picked up by `OutboxEmailWorker`.
+- **Audit Logs (`GET /audit-logs`):**
+  - Paginated, newest-first view of `audit_events`.
+
+## 6. Environment Isolation & QA Fault Injection
 
 When `ASPNETCORE_ENVIRONMENT=Testing`, the following QA harness hooks are enabled; outside `Testing`, they are **unregistered or forced `false`** in DI and routing:
 

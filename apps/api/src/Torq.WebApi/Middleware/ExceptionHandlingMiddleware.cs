@@ -10,45 +10,6 @@ using Torq.Domain.Exceptions;
 
 namespace Torq.WebApi.Middleware;
 
-/// <summary>Propagates the correlation trace identifier via the <c>X-Trace-Id</c> response header.</summary>
-public sealed class TraceIdMiddleware(RequestDelegate next)
-{
-    public const string HeaderName = "X-Trace-Id";
-
-    public async Task InvokeAsync(HttpContext context)
-    {
-        var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
-        context.Response.OnStarting(() =>
-        {
-            context.Response.Headers[HeaderName] = traceId;
-            return Task.CompletedTask;
-        });
-
-        await next(context);
-    }
-}
-
-/// <summary>Applies baseline HTTP security headers (CSP, X-Content-Type-Options, X-Frame-Options, Referrer/Permissions).</summary>
-public sealed class SecurityHeadersMiddleware(RequestDelegate next)
-{
-    public async Task InvokeAsync(HttpContext context)
-    {
-        context.Response.OnStarting(() =>
-        {
-            var headers = context.Response.Headers;
-            headers["X-Content-Type-Options"] = "nosniff";
-            headers["X-Frame-Options"] = "DENY";
-            headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-            headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-            headers["Content-Security-Policy"] =
-                "default-src 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'";
-            return Task.CompletedTask;
-        });
-
-        await next(context);
-    }
-}
-
 /// <summary>Maps validation, domain, application, and unhandled exceptions into RFC 7807 Problem Details without leaking stack traces.</summary>
 public sealed class ExceptionHandlingMiddleware(
     RequestDelegate next,

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="KNIPEX 180 мм — Комбіновані плоскогубці">
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#f8fafc"/>
+  <rect width="640" height="480" fill="url(#g)"/>
+  <rect x="24" y="24" width="592" height="432" rx="18" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="48" width="132" height="32" rx="6" fill="#b91c1c"/>
+  <text x="114" y="69" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1.2">KNIPEX</text>
+  <g transform="translate(0, 10)"><path d="M245 350l55-120M395 350l-55-120" stroke="#b91c1c" stroke-width="24" stroke-linecap="round"/><circle cx="320" cy="230" r="20" fill="#1e293b"/><path d="M308 214l-12-56h18l10 48M332 214l12-56h-18l-10 48" fill="#475569"/></g>
+  <text x="320" y="405" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">180 мм</text>
+  <text x="320" y="432" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#475569" text-anchor="middle">Комбіновані плоскогубці</text>
+</svg>

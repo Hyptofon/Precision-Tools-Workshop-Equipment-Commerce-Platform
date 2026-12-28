@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="DEWALT DCD791NT — Дриль-шуруповерт">
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#f8fafc"/>
+  <rect width="640" height="480" fill="url(#g)"/>
+  <rect x="24" y="24" width="592" height="432" rx="18" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="48" width="132" height="32" rx="6" fill="#b45309"/>
+  <text x="114" y="69" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1.2">DEWALT</text>
+  <g transform="translate(0, 10)"><path d="M210 215h175l30 22-30 22H210z" fill="#1e293b"/><rect x="385" y="226" width="55" height="22" rx="4" fill="#475569"/><rect x="440" y="232" width="26" height="10" rx="2" fill="#64748b"/><path d="M240 259h48l-14 82h-44z" fill="#334155"/><rect x="210" y="338" width="90" height="26" rx="6" fill="#b45309"/><rect x="235" y="224" width="95" height="26" rx="5" fill="#b45309"/></g>
+  <text x="320" y="405" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">DCD791NT</text>
+  <text x="320" y="432" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#475569" text-anchor="middle">Дриль-шуруповерт</text>
+</svg>

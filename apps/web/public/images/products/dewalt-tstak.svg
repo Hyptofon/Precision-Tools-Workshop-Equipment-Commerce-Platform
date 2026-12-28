@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="DEWALT TSTAK Tower — Модульна система">
+  <defs>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="480" fill="#f8fafc"/>
+  <rect width="640" height="480" fill="url(#g)"/>
+  <rect x="24" y="24" width="592" height="432" rx="18" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="48" y="48" width="132" height="32" rx="6" fill="#b45309"/>
+  <text x="114" y="69" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1.2">DEWALT</text>
+  <g transform="translate(0, 10)"><rect x="210" y="175" width="220" height="58" rx="8" fill="#b45309"/><rect x="210" y="243" width="220" height="58" rx="8" fill="#1e293b"/><rect x="210" y="311" width="220" height="58" rx="8" fill="#334155"/><rect x="292" y="196" width="56" height="16" rx="4" fill="#f8fafc"/><rect x="292" y="264" width="56" height="16" rx="4" fill="#cbd5e1"/><rect x="292" y="332" width="56" height="16" rx="4" fill="#cbd5e1"/></g>
+  <text x="320" y="405" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">TSTAK Tower</text>
+  <text x="320" y="432" font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#475569" text-anchor="middle">Модульна система</text>
+</svg>

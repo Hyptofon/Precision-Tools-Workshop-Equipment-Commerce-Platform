@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Torq.Application.Features.Cart;
-using Torq.Application.Features.Cart.Dtos;
 using Torq.WebApi.Auth;
 using Torq.WebApi.Contracts.Cart;
 
@@ -20,10 +19,10 @@ public sealed class CartController(IMediator mediator) : ControllerBase
     /// <response code="200">Current cart contents and totals.</response>
     /// <response code="401">Authentication required.</response>
     [HttpGet]
-    [ProducesResponseType<CartDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<CartResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<CartDto>> GetCart(CancellationToken cancellationToken) =>
-        Ok(await mediator.Send(new GetCartQuery(User.GetRequiredUserId()), cancellationToken));
+    public async Task<ActionResult<CartResponse>> GetCart(CancellationToken cancellationToken) =>
+        Ok((await mediator.Send(new GetCartQuery(User.GetRequiredUserId()), cancellationToken)).ToResponse());
 
     /// <summary>Adds a product quantity to the current user's cart.</summary>
     /// <param name="request">Product identifier and quantity to add.</param>
@@ -33,15 +32,15 @@ public sealed class CartController(IMediator mediator) : ControllerBase
     /// <response code="404">Active product not found.</response>
     /// <response code="409">Requested quantity exceeds available stock (<c>INSUFFICIENT_STOCK</c>).</response>
     [HttpPost("items")]
-    [ProducesResponseType<CartDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<CartResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<CartDto>> AddItem(
+    public async Task<ActionResult<CartResponse>> AddItem(
         [FromBody] AddCartItemRequest request,
         CancellationToken cancellationToken) =>
-        Ok(await mediator.Send(
+        Ok((await mediator.Send(
             new AddCartItemCommand(User.GetRequiredUserId(), request.ProductId, request.Quantity),
-            cancellationToken));
+            cancellationToken)).ToResponse());
 
     /// <summary>Updates the quantity of an existing cart line item.</summary>
     /// <param name="itemId">Cart item identifier.</param>
@@ -52,16 +51,16 @@ public sealed class CartController(IMediator mediator) : ControllerBase
     /// <response code="404">Cart item not found.</response>
     /// <response code="409">Insufficient stock for the requested quantity.</response>
     [HttpPatch("items/{itemId:guid}")]
-    [ProducesResponseType<CartDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<CartResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<CartDto>> UpdateItem(
+    public async Task<ActionResult<CartResponse>> UpdateItem(
         Guid itemId,
         [FromBody] UpdateCartItemRequest request,
         CancellationToken cancellationToken) =>
-        Ok(await mediator.Send(
+        Ok((await mediator.Send(
             new UpdateCartItemCommand(User.GetRequiredUserId(), itemId, request.Quantity),
-            cancellationToken));
+            cancellationToken)).ToResponse());
 
     /// <summary>Removes a single item from the current user's cart.</summary>
     /// <param name="itemId">Cart item identifier.</param>

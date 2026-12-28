@@ -1,16 +1,5 @@
 namespace Torq.Application.Common.Interfaces;
 
-/// <summary>Outcome of a cache-aside lookup, surfaced via the <c>X-Cache</c> HTTP response header.</summary>
-public enum CacheLookupStatus
-{
-    Hit,
-    Miss,
-    Bypass
-}
-
-/// <summary>Result wrapper combining an optional cached value with its lookup status.</summary>
-public sealed record CacheReadResult<T>(T? Value, CacheLookupStatus Status);
-
 /// <summary>
 /// Cache-aside abstraction with graceful degradation (<see cref="CacheLookupStatus.Bypass"/>)
 /// when Redis is unreachable or exceeds the per-operation timeout.
@@ -47,39 +36,4 @@ public interface ICacheService
 
     /// <summary>Checks Redis connectivity for the <c>/health/ready</c> probe.</summary>
     Task<bool> PingAsync(CancellationToken cancellationToken = default);
-}
-
-/// <summary>
-/// Resets PostgreSQL, Redis, and Mailpit to the deterministic QA seed state.
-/// Registered in DI and mapped to <c>POST /api/v1/testing/reset</c> exclusively when <c>ASPNETCORE_ENVIRONMENT=Testing</c>.
-/// </summary>
-public interface ITestStateResetter
-{
-    /// <summary>Truncates tables, re-runs the deterministic seeder, flushes Redis, and clears Mailpit.</summary>
-    Task ResetAsync(CancellationToken cancellationToken = default);
-}
-
-/// <summary>
-/// QA fault-injection toggles bound from <c>QA_FAULT_*</c> environment variables.
-/// Always forced to <c>false</c> outside <c>ASPNETCORE_ENVIRONMENT=Testing</c>.
-/// </summary>
-public sealed class FaultInjectionOptions
-{
-    /// <summary>Skips Redis cache invalidation on writes to verify stale-cache detection tests.</summary>
-    public bool SkipRedisInvalidation { get; set; }
-
-    /// <summary>Disables order-ownership checks to verify IDOR/BOLA security tests.</summary>
-    public bool DisableOrderOwnership { get; set; }
-
-    /// <summary>
-    /// Bypasses the stock-sufficiency invariant normally enforced by
-    /// <see cref="Torq.Domain.Entities.Product.DeductStock"/> to verify concurrency overselling tests.
-    /// </summary>
-    public bool AllowNegativeStock { get; set; }
-
-    /// <summary>Omits image <c>alt</c> attributes and lowers CTA contrast to verify SEO, a11y, and visual tests.</summary>
-    public bool BreakProductAltAndContrast { get; set; }
-
-    /// <summary>Forces simulated payment gateway calls to return 502 to verify checkout rollback and cart preservation.</summary>
-    public bool PaymentGateway500 { get; set; }
 }

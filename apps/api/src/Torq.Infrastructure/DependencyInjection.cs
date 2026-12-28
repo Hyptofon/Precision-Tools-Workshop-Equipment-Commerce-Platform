@@ -1,0 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
+using Torq.Application.Common.Interfaces;
+using Torq.Infrastructure.Caching;
+using Torq.Infrastructure.Persistence;
+using Torq.Infrastructure.Testing;
+
+namespace Torq.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddTorqInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        bool isTestingEnvironment = false)
+    {
+        var postgresConnection = configuration.GetConnectionString("Postgres")
+            ?? throw new InvalidOperationException("ConnectionStrings:Postgres is not configured.");
+
+        services.AddDbContext<TorqDbContext>(options =>
+            options.UseNpgsql(postgresConnection, npgsql =>
+                npgsql.MigrationsAssembly(typeof(TorqDbContext).Assembly.FullName)));
+
+        var redisConnection = configuration.GetConnectionString("Redis") ?? "localhost:6379";
+        services.AddSingleton<IConnectionMultiplexer>(_ =>
+        {
+            var options = ConfigurationOptions.Parse(redisConnection);
+            options.AbortOnConnectFail = false;
+            options.ConnectTimeout = 1000;
+            options.SyncTimeout = 500;
+            // AllowAdmin is required solely for FLUSHDB in /api/v1/testing/reset and stays disabled outside Testing.
+            options.AllowAdmin = isTestingEnvironment;
+            return ConnectionMultiplexer.Connect(options);
+        });
+
+        services.AddSingleton<ICacheService, RedisCacheService>();
+        services.AddScoped<ITestStateResetter, TestStateResetter>();
+        services.AddHttpClient("mailpit", client => client.Timeout = TimeSpan.FromSeconds(5));
+
+        return services;
+    }
+}

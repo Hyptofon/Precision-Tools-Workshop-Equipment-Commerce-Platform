@@ -14,7 +14,7 @@ public static class CorsModule
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     .AllowCredentials()
-                    .WithExposedHeaders("X-Cache", "X-Trace-Id", "Retry-After");
+                    .WithExposedHeaders("X-Cache", "X-Trace-Id", "Retry-After", "X-Idempotent-Replay");
             });
         });
 

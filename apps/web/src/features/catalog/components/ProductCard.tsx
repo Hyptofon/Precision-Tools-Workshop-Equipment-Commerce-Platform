@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { formatPriceUah } from "../formatters";
 import type { ProductSummary } from "../types";
 import { StockBadge } from "./StockBadge";
@@ -11,7 +14,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const href = `/products/${encodeURIComponent(product.slug)}`;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-[var(--color-surface)] transition-shadow hover:shadow-md">
+    <Card className="group flex flex-col overflow-hidden transition-shadow hover:shadow-md">
       <Link href={href} className="block overflow-hidden bg-[var(--color-surface-muted)]">
         <img
           src={product.imageUrl}
@@ -19,18 +22,20 @@ export function ProductCard({ product }: ProductCardProps) {
           width={640}
           height={480}
           loading="lazy"
-          className="aspect-[4/3] w-full object-cover outline -outline-offset-1 outline-black/10"
+          className="aspect-[4/3] w-full object-cover outline -outline-offset-1 outline-black/10 transition-transform duration-200 group-hover:scale-[1.02]"
         />
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
-          <span>{product.brandName}</span>
+          <span className="font-semibold uppercase tracking-wide text-slate-700">
+            {product.brandName}
+          </span>
           <span className="tabular-nums font-medium">{product.sku}</span>
         </div>
 
         <h2 className="mt-2 text-base font-semibold leading-snug text-[var(--color-text)]">
-          <Link href={href} className="hover:text-[var(--color-accent)]">
+          <Link href={href} className="transition-colors hover:text-[var(--color-accent)]">
             {product.name}
           </Link>
         </h2>
@@ -43,19 +48,19 @@ export function ProductCard({ product }: ProductCardProps) {
           <div className="mb-3">
             <StockBadge inStock={product.inStock} quantity={product.stockQuantity} />
           </div>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
             <p className="tabular-nums text-lg font-bold text-[var(--color-text)]">
               {formatPriceUah(product.price)}
             </p>
-            <Link
-              href={href}
-              className="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-[var(--color-text)] hover:border-slate-400 hover:bg-slate-50"
-            >
-              Детальніше
-            </Link>
+            <Button asChild variant="outline" size="sm">
+              <Link href={href}>
+                Детальніше
+                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

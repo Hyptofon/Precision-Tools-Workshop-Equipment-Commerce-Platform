@@ -1,3 +1,6 @@
+import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
 interface StockBadgeProps {
   inStock: boolean;
   quantity: number;
@@ -6,26 +9,28 @@ interface StockBadgeProps {
 export function StockBadge({ inStock, quantity }: StockBadgeProps) {
   if (!inStock || quantity <= 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-danger-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--color-danger)]">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-danger)]" />
-        Немає в наявності
-      </span>
+      <Badge variant="danger">
+        <XCircle aria-hidden="true" className="h-3.5 w-3.5" />
+        <span>Немає в наявності</span>
+      </Badge>
     );
   }
 
   if (quantity === 1) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-warning-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--color-warning)]">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-warning)]" />
-        Залишилась 1 шт.
-      </span>
+      <Badge variant="warning">
+        <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
+        <span>Залишилась 1 шт.</span>
+      </Badge>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-success-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--color-success)]">
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-success)]" />
-      В наявності (<span className="tabular-nums">{quantity}</span>)
-    </span>
+    <Badge variant="success">
+      <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+      <span>
+        В наявності (<span className="tabular-nums">{quantity}</span>)
+      </span>
+    </Badge>
   );
 }

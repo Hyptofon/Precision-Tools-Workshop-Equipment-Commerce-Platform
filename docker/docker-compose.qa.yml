@@ -1,0 +1,106 @@
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-torq_db}
+      POSTGRES_USER: ${POSTGRES_USER:-torq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-torq_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-torq} -d ${POSTGRES_DB:-torq_db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-test:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_API_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8025/api/v1/info"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Testing}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres-test;Port=5432;Database=${POSTGRES_DB:-torq_db};Username=${POSTGRES_USER:-torq};Password=${POSTGRES_PASSWORD:-torq_dev_password}
+      ConnectionStrings__Redis: redis-test:6379
+      Mail__SmtpHost: mailpit
+      Mail__SmtpPort: "1025"
+      Mail__ApiUrl: http://mailpit:8025
+      Jwt__Issuer: ${JWT_ISSUER:-torq-api}
+      Jwt__Audience: ${JWT_AUDIENCE:-torq-web}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-CHANGE_ME_DEV_ONLY_MIN_32_CHARS_SECRET_KEY}
+      QA_FAULT_SKIP_REDIS_INVALIDATION: ${QA_FAULT_SKIP_REDIS_INVALIDATION:-false}
+      QA_FAULT_DISABLE_ORDER_OWNERSHIP: ${QA_FAULT_DISABLE_ORDER_OWNERSHIP:-false}
+      QA_FAULT_ALLOW_NEGATIVE_STOCK: ${QA_FAULT_ALLOW_NEGATIVE_STOCK:-false}
+      QA_FAULT_BREAK_PRODUCT_ALT_AND_CONTRAST: ${QA_FAULT_BREAK_PRODUCT_ALT_AND_CONTRAST:-false}
+      QA_FAULT_PAYMENT_GATEWAY_500: ${QA_FAULT_PAYMENT_GATEWAY_500:-false}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health/ready || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://api:8080
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    profiles: ["security"]
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    entrypoint: ["zap-baseline.py", "-t", "http://web:3000", "-I"]

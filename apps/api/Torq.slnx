@@ -5,4 +5,8 @@
     <Project Path="src/Torq.Infrastructure/Torq.Infrastructure.csproj" />
     <Project Path="src/Torq.WebApi/Torq.WebApi.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Torq.UnitTests/Torq.UnitTests.csproj" />
+    <Project Path="tests/Torq.IntegrationTests/Torq.IntegrationTests.csproj" />
+  </Folder>
 </Solution>

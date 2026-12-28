@@ -13,14 +13,14 @@ public sealed class RefreshTokenCommandHandler(
     {
         if (string.IsNullOrWhiteSpace(request.RawRefreshToken))
         {
-            throw new UnauthorizedAccessDomainException("Refresh token is missing.");
+            throw UnauthorizedAccessDomainException.RefreshTokenMissing();
         }
 
         var incomingHash = tokenService.HashRefreshToken(request.RawRefreshToken);
         var existing = await repository.GetRefreshTokenByHashAsync(incomingHash, cancellationToken);
         if (existing is null)
         {
-            throw new UnauthorizedAccessDomainException("Refresh token is invalid.");
+            throw UnauthorizedAccessDomainException.RefreshTokenInvalid();
         }
 
         // Reuse detection: presenting a previously revoked token compromises the whole family.
@@ -28,14 +28,14 @@ public sealed class RefreshTokenCommandHandler(
         {
             await repository.RevokeTokenFamilyAsync(existing.TokenFamilyId, cancellationToken);
             await repository.SaveChangesAsync(cancellationToken);
-            throw new UnauthorizedAccessDomainException("Refresh token reuse detected. Session revoked.");
+            throw UnauthorizedAccessDomainException.RefreshTokenReuseDetected();
         }
 
         if (existing.IsExpired(DateTimeOffset.UtcNow) || !existing.User.IsActive)
         {
             existing.Revoke();
             await repository.SaveChangesAsync(cancellationToken);
-            throw new UnauthorizedAccessDomainException("Refresh token has expired.");
+            throw UnauthorizedAccessDomainException.RefreshTokenExpired();
         }
 
         var rawNewRefresh = tokenService.GenerateRefreshToken();

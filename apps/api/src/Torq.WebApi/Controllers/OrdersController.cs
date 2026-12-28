@@ -1,7 +1,10 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Torq.Application.Features.Orders;
+using Torq.Application.Features.Orders.Checkout;
+using Torq.Application.Features.Orders.GetOrderById;
+using Torq.Application.Features.Orders.GetOrderInvoice;
+using Torq.Application.Features.Orders.ListOrders;
 using Torq.WebApi.Auth;
 using Torq.WebApi.Contracts.Orders;
 

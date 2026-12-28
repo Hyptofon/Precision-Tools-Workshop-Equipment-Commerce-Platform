@@ -2,8 +2,11 @@ using Torq.Domain.Constants;
 
 namespace Torq.Application.Common.Exceptions.Auth;
 
-public sealed class UnauthorizedException(string message = "Authentication is required.")
-    : TorqApplicationException(message, TorqErrorCodes.Unauthorized)
+/// <summary>Thrown when authentication fails or a presented access/refresh token is invalid or compromised.</summary>
+public sealed class UnauthorizedException(
+    string message = "Authentication is required.",
+    string errorCode = TorqErrorCodes.Unauthorized)
+    : TorqApplicationException(message, errorCode)
 {
     public static UnauthorizedException InvalidCredentials() =>
         new("Invalid email or password.");
@@ -23,6 +26,10 @@ public sealed class UnauthorizedException(string message = "Authentication is re
     public static UnauthorizedException RefreshTokenExpired() =>
         new("Refresh token has expired.");
 
+    /// <summary>
+    /// Raised when a previously revoked refresh token is presented again; carries
+    /// <see cref="TorqErrorCodes.RefreshTokenReused"/> so clients can force a full re-login.
+    /// </summary>
     public static UnauthorizedException RefreshTokenReuseDetected() =>
-        new("Refresh token reuse detected. Session revoked.");
+        new("Refresh token reuse detected. Session revoked.", TorqErrorCodes.RefreshTokenReused);
 }

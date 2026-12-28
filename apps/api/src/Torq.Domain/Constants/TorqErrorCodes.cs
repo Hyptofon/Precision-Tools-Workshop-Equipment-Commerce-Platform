@@ -5,6 +5,7 @@ public static class TorqErrorCodes
 {
     public const string ValidationError = "VALIDATION_ERROR";
     public const string Unauthorized = "UNAUTHORIZED";
+    public const string RefreshTokenReused = "REFRESH_TOKEN_REUSED";
     public const string Forbidden = "FORBIDDEN";
     public const string ResourceNotFound = "RESOURCE_NOT_FOUND";
     public const string InsufficientStock = "INSUFFICIENT_STOCK";

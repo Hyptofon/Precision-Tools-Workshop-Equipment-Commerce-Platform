@@ -31,6 +31,8 @@ public static class DependencyInjection
             var options = ConfigurationOptions.Parse(redisConnection);
             options.AbortOnConnectFail = false;
             options.ConnectTimeout = 1000;
+            // Connection-level SyncTimeout (500ms) is a hard ceiling; RedisCacheService enforces a stricter
+            // per-call OperationTimeout (150ms) before returning X-Cache: BYPASS.
             options.SyncTimeout = 500;
             // AllowAdmin is required solely for FLUSHDB in /api/v1/testing/reset and stays disabled outside Testing.
             options.AllowAdmin = isTestingEnvironment;
@@ -44,7 +46,11 @@ public static class DependencyInjection
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddSingleton<IRateLimiter, RedisRateLimiter>();
         services.AddSingleton<ICacheService, RedisCacheService>();
-        services.AddScoped<ITestStateResetter, TestStateResetter>();
+
+        if (isTestingEnvironment)
+        {
+            services.AddScoped<ITestStateResetter, TestStateResetter>();
+        }
         services.AddHttpClient("mailpit", client => client.Timeout = TimeSpan.FromSeconds(5));
 
         return services;

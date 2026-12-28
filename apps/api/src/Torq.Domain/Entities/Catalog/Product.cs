@@ -1,7 +1,9 @@
 using Torq.Domain.Exceptions;
+using Torq.Domain.Services;
 
 namespace Torq.Domain.Entities;
 
+/// <summary>Catalog product aggregate enforcing positive pricing and non-negative stock invariants.</summary>
 public sealed class Product
 {
     public Guid Id { get; private set; }
@@ -26,6 +28,21 @@ public sealed class Product
 
     private Product() { }
 
+    /// <summary>Creates a new active product with normalized SKU/slug and rounded price.</summary>
+    /// <param name="sku">Unique stock keeping unit code (normalized to uppercase).</param>
+    /// <param name="slug">Unique URL slug (normalized to lowercase).</param>
+    /// <param name="name">Display name.</param>
+    /// <param name="shortDescription">Brief catalog card summary.</param>
+    /// <param name="description">Full product description.</param>
+    /// <param name="price">Unit price; must be positive and rounded via <see cref="OrderPricingCalculator.RoundMoney"/>.</param>
+    /// <param name="stockQuantity">Initial stock count; must be non-negative.</param>
+    /// <param name="categoryId">Owning category identifier.</param>
+    /// <param name="brandId">Owning brand identifier.</param>
+    /// <param name="imageUrl">Product image URL.</param>
+    /// <param name="imageAlt">Accessible image alternative text.</param>
+    /// <param name="id">Optional deterministic identifier (used for seeding).</param>
+    /// <returns>A newly initialized active <see cref="Product"/> with <see cref="Version"/> = 1.</returns>
+    /// <exception cref="DomainRuleException">Required fields are blank, price is non-positive, or stock is negative.</exception>
     public static Product Create(
         string sku,
         string slug,
@@ -60,7 +77,7 @@ public sealed class Product
             Name = name.Trim(),
             ShortDescription = shortDescription.Trim(),
             Description = description.Trim(),
-            Price = decimal.Round(price, 2, MidpointRounding.AwayFromZero),
+            Price = OrderPricingCalculator.RoundMoney(price),
             StockQuantity = stockQuantity,
             CategoryId = categoryId,
             BrandId = brandId,
@@ -73,6 +90,8 @@ public sealed class Product
         };
     }
 
+    /// <summary>Updates editable catalog attributes and increments <see cref="Version"/>.</summary>
+    /// <exception cref="DomainRuleException">Name is blank, price is non-positive, or stock is negative.</exception>
     public void UpdateDetails(
         string name,
         string shortDescription,
@@ -95,7 +114,7 @@ public sealed class Product
         Name = name.Trim();
         ShortDescription = shortDescription.Trim();
         Description = description.Trim();
-        Price = decimal.Round(price, 2, MidpointRounding.AwayFromZero);
+        Price = OrderPricingCalculator.RoundMoney(price);
         StockQuantity = stockQuantity;
         CategoryId = categoryId;
         BrandId = brandId;
@@ -106,10 +125,14 @@ public sealed class Product
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
-    /// <summary>
-    /// Deducts stock and increments the optimistic concurrency version. Throws <see cref="InsufficientStockException"/>
-    /// if the deduction would make stock negative.
-    /// </summary>
+    /// <summary>Deducts stock and increments the optimistic concurrency version.</summary>
+    /// <remarks>
+    /// In the Testing environment only, checkout handlers may intentionally bypass this guard when
+    /// <c>QA_FAULT_ALLOW_NEGATIVE_STOCK=true</c> to verify overselling concurrency tests.
+    /// </remarks>
+    /// <param name="quantity">Units to deduct; must be positive.</param>
+    /// <exception cref="DomainRuleException"><paramref name="quantity"/> is not positive.</exception>
+    /// <exception cref="InsufficientStockException"><paramref name="quantity"/> exceeds <see cref="StockQuantity"/>.</exception>
     public void DeductStock(int quantity)
     {
         if (quantity <= 0)
@@ -123,7 +146,9 @@ public sealed class Product
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
-    /// <summary>Restores stock (for example, when an order is cancelled) and increments the version token.</summary>
+    /// <summary>Restores stock (for example, on order cancellation) and increments <see cref="Version"/>.</summary>
+    /// <param name="quantity">Units to restore; must be positive.</param>
+    /// <exception cref="DomainRuleException"><paramref name="quantity"/> is not positive.</exception>
     public void RestoreStock(int quantity)
     {
         if (quantity <= 0)
@@ -134,6 +159,7 @@ public sealed class Product
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>Soft-deactivates the product so it no longer appears in the public catalog.</summary>
     public void Deactivate()
     {
         IsActive = false;

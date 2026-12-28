@@ -4,6 +4,7 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Torq.Application.Common.Exceptions.Auth;
 using Torq.Application.Common.Interfaces;
 using Torq.Application.Features.Auth;
 using Torq.Application.Features.Auth.Login;
@@ -12,7 +13,6 @@ using Torq.Application.Features.Auth.Me;
 using Torq.Application.Features.Auth.Refresh;
 using Torq.Application.Features.Auth.Register;
 using Torq.Domain.Constants;
-using Torq.Domain.Exceptions;
 using Torq.WebApi.Contracts;
 
 namespace Torq.WebApi.Controllers;
@@ -119,7 +119,7 @@ public sealed class AuthController(
         var sub = User.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(sub, out var userId))
         {
-            throw UnauthorizedAccessDomainException.InvalidAccessToken();
+            throw UnauthorizedException.InvalidAccessToken();
         }
 
         var profile = await mediator.Send(new GetCurrentUserQuery(userId), cancellationToken);

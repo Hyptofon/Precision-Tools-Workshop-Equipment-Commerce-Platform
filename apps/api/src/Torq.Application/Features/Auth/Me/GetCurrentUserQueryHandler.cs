@@ -1,6 +1,6 @@
 using MediatR;
+using Torq.Application.Common.Exceptions.Auth;
 using Torq.Application.Common.Interfaces;
-using Torq.Domain.Exceptions;
 
 namespace Torq.Application.Features.Auth.Me;
 
@@ -10,7 +10,7 @@ public sealed class GetCurrentUserQueryHandler(IAuthRepository repository)
     public async Task<UserProfileDto> Handle(GetCurrentUserQuery request, CancellationToken cancellationToken)
     {
         var user = await repository.GetUserByIdAsync(request.UserId, cancellationToken)
-            ?? throw UnauthorizedAccessDomainException.UserNotFound();
+            ?? throw UnauthorizedException.UserNotFound();
 
         return new UserProfileDto(
             user.Id,

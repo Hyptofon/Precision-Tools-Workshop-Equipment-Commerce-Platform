@@ -106,6 +106,10 @@ Public storefront routes (`/`, `/catalog`, `/products/[slug]`) are implemented a
   - Routes: `/account/orders` and `/account/orders/[orderId]` (marked `robots: { index: false, follow: false }`).
   - Uses `ordersApi` (`OrdersApiService` DIP interface) over `requestJson` (`GET /api/v1/orders`, `GET /api/v1/orders/{id}`) and `src/lib/http/requestBlob.ts` (`GET /api/v1/orders/{id}/invoice` authenticated PDF download with RFC 7807 error parsing and `ObjectURL` cleanup).
   - Reuses `orderDetailSchema` from `features/checkout/schemas.ts`; `OrderStatusBadge` pairs semantic color with localized Ukrainian text for every `OrderStatus`.
+- **Feature-Sliced Admin Backoffice Module (`src/features/admin/`):**
+  - Route: `/admin` (marked `robots: { index: false, follow: false }`). UX guard (`AdminGuard`) hides content for guests/customers; server strictly enforces `[Authorize(Policy = "AdminOnly")]`.
+  - Uses `adminApi` (`AdminApiService` DIP interface) over `requestJson` for product CRUD (`POST`, `PUT` with `expectedVersion` optimistic concurrency + `409 CONCURRENCY_CONFLICT` feedback, `DELETE` soft-deactivate), paginated orders with `ORDER_ALLOWED_TRANSITIONS` mirroring `OrderStateMachine`, and paginated immutable `audit_events`.
+  - Reuses `OrderStatusBadge`, `FormField`, `formatPriceUah`, `formatDateTimeUk`, and `catalogApiService` for loading active products and category/brand facets.
 - **SEO & Accessibility:**
   - `/robots.txt` (`app/robots.ts`) disallows `/admin`, `/checkout`, `/account`, and `/api`.
   - `/sitemap.xml` (`app/sitemap.ts`) dynamically lists `/`, `/catalog`, active categories, and active products.

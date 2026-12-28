@@ -140,9 +140,7 @@ public sealed class OrderService(
             .ToList();
 
         var addressJson = JsonSerializer.Serialize(shippingAddress, JsonOptions);
-        var order = Order.Create(orderNumber, userId, pricing, addressJson, paymentRef, orderItems);
-        // Align Order.Id with OrderItem.OrderId snapshots.
-        typeof(Order).GetProperty(nameof(Order.Id))!.SetValue(order, orderId);
+        var order = Order.Create(orderNumber, userId, pricing, addressJson, paymentRef, orderItems, orderId);
 
         var detailDto = MapDetail(order, shippingAddress);
         var responseJson = JsonSerializer.Serialize(detailDto, JsonOptions);
@@ -272,7 +270,6 @@ public sealed class OrderService(
             order.Currency,
             address,
             order.PaymentReference,
-            $"/api/v1/orders/{order.Id}/invoice",
             order.Items.Select(i => new OrderItemDto(
                 i.Id,
                 i.ProductId,

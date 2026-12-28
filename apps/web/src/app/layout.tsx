@@ -1,17 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "TORQ — Професійний інструмент та обладнання для майстерень",
   description:
     "Інтернет-магазин професійного ручного, електричного та вимірювального інструменту Bosch, Makita, DeWalt, Knipex із гарантованою наявністю на складі.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "uk_UA",
+    siteName: "TORQ",
+    title: "TORQ — Професійний інструмент та обладнання для майстерень",
+    description:
+      "Інтернет-магазин професійного інструменту Bosch, Makita, DeWalt та Knipex із точними залишками та прозорим чекаутом.",
+    url: "/",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="uk">
-      <body className="min-h-screen flex flex-col">
+      <body className="flex min-h-screen flex-col">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-white"
@@ -28,13 +44,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               TORQ
             </Link>
             <nav aria-label="Головна навігація" className="flex items-center gap-6 text-sm font-medium">
-              <Link href="/catalog" className="text-slate-700 hover:text-slate-900">
+              <Link href="/catalog" className="inline-flex min-h-6 items-center text-slate-700 hover:text-slate-900">
                 Каталог
               </Link>
-              <Link href="/cart" className="text-slate-700 hover:text-slate-900">
+              <Link href="/cart" className="inline-flex min-h-6 items-center text-slate-700 hover:text-slate-900">
                 Кошик
               </Link>
-              <Link href="/login" className="text-slate-700 hover:text-slate-900">
+              <Link href="/login" className="inline-flex min-h-6 items-center text-slate-700 hover:text-slate-900">
                 Увійти
               </Link>
             </nav>

@@ -85,11 +85,18 @@ Public storefront routes (`/`, `/catalog`, `/products/[slug]`) are implemented a
   - `getApiBaseUrl()` resolves `INTERNAL_API_URL` (`http://api:8080`) on the server inside Docker and `NEXT_PUBLIC_API_URL` (`http://localhost:18080` locally) in the browser.
   - `getSiteUrl()` resolves `NEXT_PUBLIC_SITE_URL` for canonical URLs, OpenGraph, `/robots.txt`, and `/sitemap.xml`.
 - **Feature-Sliced Catalog Module (`src/features/catalog/`):**
+  - `types.ts` — DTOs and `CatalogApiService` DIP interface; `constants.ts` — sort options.
   - `schemas.ts` — Zod validation of API responses (`productSummarySchema`, `productDetailSchema`, `pagedProductsSchema`, `catalogFacetListSchema`).
-  - `api.ts` — typed `fetchJson` helpers using `cache: "no-store"` so Redis invalidation and stock changes are visible immediately.
-  - `formatters.ts` — `formatPriceUah`, `parseCatalogSearchParams`, and `buildCatalogQueryString`.
-  - `seo.ts` — `buildProductTitle` (30–65 chars), `buildProductDescription` (<= 160 chars), and `buildProductJsonLd` (`schema.org/Product`).
-  - `components/` — single-component-per-file presentation (`StockBadge`, `ProductCard`, `CatalogFilters`, `CatalogPagination`, `ProductDetailView`, `CatalogErrorBanner`).
+  - `api.ts` — `CatalogApiService` implementation over `src/lib/http/apiClient.ts` (`cache: "no-store"`).
+  - `queryParams.ts` — `parseCatalogSearchParams` and `buildCatalogQueryString` (currency formatting lives in `src/lib/formatters/currency.ts`).
+  - `seo.ts` — `buildProductTitle`, `buildProductDescription`, and `buildProductJsonLd` (`schema.org/Product`).
+  - `components/` — single-component-per-file presentation (`StockBadge`, `ProductCard`, `CatalogFilters`, `CatalogSearchInput`, `CatalogSortSelect`, `CatalogFacetGroup`, `CatalogPriceRangeFilter`, `CatalogPagination`, `CatalogEmptyState`, `ProductDetailView`, `ProductBreadcrumbs`, `ProductPurchasePanel`, `ProductSpecifications`, `CatalogErrorBanner`).
+- **Feature-Sliced Auth & Session Module (`src/features/auth/`):**
+  - Routes: `/login` and `/register` (marked `robots: { index: false, follow: false }`, wrapped in `<Suspense>`).
+  - Session storage: short-lived JWT access token is held **strictly in memory** inside `AuthProvider`; session reload uses the `HttpOnly; SameSite=Lax` refresh cookie (`credentials: "include"` via `authApi.refresh()`). `didBootstrap` ref prevents double-refresh under React Strict Mode.
+  - Validation & UX: `registerFormSchema` mirrors `RegisterCommandValidator`; `evaluatePasswordRules` feeds `PasswordRulesChecklist` (`aria-live="polite"`, linked via `aria-describedby`).
+  - Errors & security: `parseProblemDetails` extracts RFC 7807 `errorCode`, `detail`, and `errors`, plus `Retry-After` on `429 RATE_LIMIT_EXCEEDED`; `getSafeRedirectPath` blocks open redirects (`//`, external URLs).
+  - Header chrome: `HeaderAuthActions` renders login link when signed out, role-aware account/admin link + logout button when signed in.
 - **SEO & Accessibility:**
   - `/robots.txt` (`app/robots.ts`) disallows `/admin`, `/checkout`, `/account`, and `/api`.
   - `/sitemap.xml` (`app/sitemap.ts`) dynamically lists `/`, `/catalog`, active categories, and active products.

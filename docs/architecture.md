@@ -77,7 +77,27 @@ All `/api/v1/admin/*` endpoints require `[Authorize(Policy = "AdminOnly")]` (`40
 - **Audit Logs (`GET /audit-logs`):**
   - Paginated, newest-first view of `audit_events`.
 
-## 6. Environment Isolation & QA Fault Injection
+## 6. Next.js 15 SSR Storefront & SEO (`apps/web`)
+
+Public storefront routes (`/`, `/catalog`, `/products/[slug]`) are implemented as **Server Components** under `apps/web/src/app/` with `dynamic = "force-dynamic"` so initial HTML always contains full product data, prices, stock status, and links before client JavaScript executes.
+
+- **Environment Split (`src/lib/env.ts`):**
+  - `getApiBaseUrl()` resolves `INTERNAL_API_URL` (`http://api:8080`) on the server inside Docker and `NEXT_PUBLIC_API_URL` (`http://localhost:18080` locally) in the browser.
+  - `getSiteUrl()` resolves `NEXT_PUBLIC_SITE_URL` for canonical URLs, OpenGraph, `/robots.txt`, and `/sitemap.xml`.
+- **Feature-Sliced Catalog Module (`src/features/catalog/`):**
+  - `schemas.ts` — Zod validation of API responses (`productSummarySchema`, `productDetailSchema`, `pagedProductsSchema`, `catalogFacetListSchema`).
+  - `api.ts` — typed `fetchJson` helpers using `cache: "no-store"` so Redis invalidation and stock changes are visible immediately.
+  - `formatters.ts` — `formatPriceUah`, `parseCatalogSearchParams`, and `buildCatalogQueryString`.
+  - `seo.ts` — `buildProductTitle` (30–65 chars), `buildProductDescription` (<= 160 chars), and `buildProductJsonLd` (`schema.org/Product`).
+  - `components/` — single-component-per-file presentation (`StockBadge`, `ProductCard`, `CatalogFilters`, `CatalogPagination`, `ProductDetailView`, `CatalogErrorBanner`).
+- **SEO & Accessibility:**
+  - `/robots.txt` (`app/robots.ts`) disallows `/admin`, `/checkout`, `/account`, and `/api`.
+  - `/sitemap.xml` (`app/sitemap.ts`) dynamically lists `/`, `/catalog`, active categories, and active products.
+  - Product detail JSON-LD escapes `<` as `\u003c` to prevent inline script breakout.
+  - Local SVG assets in `public/images/products/` back all seeded products with explicit `width`/`height` (`640×480`) and meaningful `alt` text.
+  - Filters use a native `<form method="get" action="/catalog">` so search, multi-facet filters, sorting, and pagination work with keyboard navigation and zero client JS.
+
+## 7. Environment Isolation & QA Fault Injection
 
 When `ASPNETCORE_ENVIRONMENT=Testing`, the following QA harness hooks are enabled; outside `Testing`, they are **unregistered or forced `false`** in DI and routing:
 

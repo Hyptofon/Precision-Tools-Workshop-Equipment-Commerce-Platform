@@ -124,3 +124,9 @@ When `ASPNETCORE_ENVIRONMENT=Testing`, the following QA harness hooks are enable
 - `POST /api/v1/testing/reset` and `ITestStateResetter` DI registration (requires Redis `AllowAdmin = true`).
 - `X-Test-Client-Ip` rate-limit key override in `LoginRateLimitFilter`.
 - `FaultInjectionOptions` (`QA_FAULT_SKIP_REDIS_INVALIDATION`, `QA_FAULT_DISABLE_ORDER_OWNERSHIP`, `QA_FAULT_ALLOW_NEGATIVE_STOCK`, `QA_FAULT_BREAK_PRODUCT_ALT_AND_CONTRAST`, `QA_FAULT_PAYMENT_GATEWAY_500`) — used solely on dedicated verification runs to confirm automated tests catch real defects.
+
+## 8. Phase 2 Automated Testing Topology (L1–L2)
+
+- **`apps/api/tests/Torq.UnitTests` (L1):** `xUnit` + `FluentAssertions` 7.x + `NSubstitute` covering `Torq.Domain` invariants (`OrderPricingCalculator`, `OrderStateMachine`, `Product`, `Order`, `RefreshToken`) and `Torq.Application` validators/handlers (`RegisterCommandValidator`, `CheckoutCommandValidator`, `ListProductsQueryValidator`, `CreateProductCommandValidator`, `UpdateOrderStatusCommandValidator`, `RefreshTokenCommandHandler`).
+- **`apps/web/tests/unit` (L1):** `Vitest` + `jsdom` + `@testing-library/react` covering `formatPriceUah`, `parseProblemDetails`, `getSafeRedirectPath`, `evaluatePasswordRules`, Zod form schemas, `catalog/queryParams`, and `OrderStatusBadge`.
+- **`apps/api/tests/Torq.IntegrationTests` (L2, `[Trait("Category", "Integration")]`):** `WebApplicationFactory<Program>` + `Testcontainers` (`postgres:16-alpine`, `redis:7-alpine`) via shared `TorqApiFactory` collection fixture. Verifies versioned Redis cache invalidation on checkout, atomic stock deduction concurrency (`[201, 409]`, stock never negative), `Idempotency-Key` replay/mismatch (`X-Idempotent-Replay: true` / `422`), admin cancellation stock restore, and refresh token reuse family revocation (`401 REFRESH_TOKEN_REUSED`).

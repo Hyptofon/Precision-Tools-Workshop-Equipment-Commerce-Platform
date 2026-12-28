@@ -12,6 +12,7 @@
     "test:visual:update": "playwright test --project=visual-desktop --project=visual-mobile --update-snapshots",
     "test:a11y": "playwright test --project=a11y",
     "test:seo": "playwright test --project=seo",
+    "test:security": "playwright test --project=security",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

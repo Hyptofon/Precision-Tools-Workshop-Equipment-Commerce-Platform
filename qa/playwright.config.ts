@@ -9,6 +9,7 @@ const webBaseUrl = process.env.WEB_BASE_URL ?? 'http://localhost:13000';
  * - `api-serial`: single worker for global catalog cache, Redis versioning, and `stock = 1`.
  * - `e2e-desktop` / `e2e-mobile`: L4 Hybrid E2E + Chaos + PDF invoice verification.
  * - `visual-desktop` / `visual-mobile`: L5 Visual Regression (run in Linux Docker only).
+ * - `security`: L6 OWASP API Top 10, headers, IDOR/RBAC, JWT tampering, SQLi/XSS, and leakage checks.
  * - `a11y`: L7 `@axe-core/playwright` WCAG 2.2 AA + keyboard navigation.
  * - `seo`: L9 raw SSR HTML, JSON-LD, robots.txt, sitemap.xml, and link checks.
  */
@@ -95,6 +96,11 @@ export default defineConfig({
         hasTouch: true,
         extraHTTPHeaders: {},
       },
+    },
+    {
+      name: 'security',
+      testMatch: /tests\/security\/.*\.spec\.ts/,
+      fullyParallel: true,
     },
     {
       name: 'a11y',

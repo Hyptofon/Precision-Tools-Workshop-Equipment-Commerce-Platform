@@ -6,6 +6,8 @@ using Torq.Application.Common.Interfaces;
 using Torq.Infrastructure.Auth;
 using Torq.Infrastructure.Caching;
 using Torq.Infrastructure.Catalog;
+using Torq.Infrastructure.Commerce;
+using Torq.Infrastructure.Notifications;
 using Torq.Infrastructure.Persistence;
 using Torq.Infrastructure.Testing;
 
@@ -44,6 +46,12 @@ public static class DependencyInjection
         services.AddSingleton<IAuthTokenService, JwtTokenService>();
         services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
+        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddSingleton<IPaymentGateway, SimulatedPaymentGateway>();
+        services.AddSingleton<IInvoicePdfGenerator, QuestPdfInvoiceGenerator>();
+        services.AddSingleton<IEmailSender, MailKitEmailSender>();
+        services.AddHostedService<OutboxEmailWorker>();
         services.AddSingleton<IRateLimiter, RedisRateLimiter>();
         services.AddSingleton<ICacheService, RedisCacheService>();
 

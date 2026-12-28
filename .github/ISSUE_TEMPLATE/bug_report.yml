@@ -1,0 +1,91 @@
+name: Bug Report
+description: Report a reproducible defect in TORQ (bilingual EN + collapsible UA).
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary (EN)
+      description: Short description of the defect and its impact.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - S1 — Critical (Blocker / Data Loss / Security)
+        - S2 — High (Major feature broken)
+        - S3 — Medium (Workaround exists)
+        - S4 — Low (Cosmetic)
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 — Immediate
+        - P1 — High
+        - P2 — Normal
+        - P3 — Low
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - Build / Commit:
+        - Environment: `ASPNETCORE_ENVIRONMENT=Testing` (Docker QA stack)
+        - Browser / OS:
+        - Fault Injection Flag (if applicable):
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs Actual Result
+      value: |
+        **Expected:**
+        
+        **Actual:**
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (API / HAR / Logs / Allure Trace / Links)
+      value: |
+        - Failing test path:
+        - Fix PR:
+        - Allure Trace / screenshot / API log:
+  - type: textarea
+    id: ukrainian
+    attributes:
+      label: Українська версія (optional collapsible copy)
+      value: |
+        <details>
+        <summary>Українська версія</summary>
+
+        **Опис:**
+
+        **Кроки відтворення:**
+        1. 
+
+        **Очікуваний результат:**
+
+        **Фактичний результат:**
+
+        </details>

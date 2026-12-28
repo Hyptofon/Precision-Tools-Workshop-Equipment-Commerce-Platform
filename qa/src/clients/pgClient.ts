@@ -95,6 +95,13 @@ export class PgClient {
     return Number(res.rows[0]?.count ?? 0);
   }
 
+  async countProducts(): Promise<number> {
+    const res = await this.pool.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM products`,
+    );
+    return Number(res.rows[0]?.count ?? 0);
+  }
+
   async close(): Promise<void> {
     await this.pool.end();
   }

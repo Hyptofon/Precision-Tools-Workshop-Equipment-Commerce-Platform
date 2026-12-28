@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Torq.Application.Common.Exceptions.Resources;
+using Torq.Application.Common.Exceptions.Auth;
 using Torq.Application.Features.Auth.Login;
 using Torq.Application.Features.Auth.Logout;
 using Torq.Application.Features.Auth.Me;
@@ -20,7 +22,12 @@ namespace Torq.WebApi.Controllers;
 public sealed class AuthController(IMediator mediator, AuthCookieService cookies) : ControllerBase
 {
     /// <summary>Registers a new customer account and issues a JWT access token plus refresh cookie.</summary>
-    /// <remarks>Client-supplied roles are ignored; self-registered users always receive the <c>customer</c> role.</remarks>
+    /// <param name="request">Registration payload. Any client-supplied role is ignored.</param>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>The created user's profile together with a fresh access token.</returns>
+    /// <remarks>Self-registered users always receive the <c>customer</c> role. Refresh cookie is managed by <see cref="AuthCookieService"/>.</remarks>
+    /// <exception cref="FluentValidation.ValidationException">Email, password, or full name fails validation.</exception>
+    /// <exception cref="ConflictException">An account with this email already exists.</exception>
     /// <response code="201">Account created and session established.</response>
     /// <response code="400">Validation failed (email domain, password policy, or full name).</response>
     /// <response code="409">An account with this email already exists.</response>
@@ -41,7 +48,11 @@ public sealed class AuthController(IMediator mediator, AuthCookieService cookies
     }
 
     /// <summary>Authenticates a user by email and password.</summary>
-    /// <remarks>Rate limited to 5 requests per 60 seconds per IP and email.</remarks>
+    /// <param name="request">User credentials.</param>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>The authenticated user's profile together with a fresh access token.</returns>
+    /// <remarks>Rate limited by <see cref="LoginRateLimitFilter"/>; inspect <c>Retry-After</c> on <c>429</c>.</remarks>
+    /// <exception cref="UnauthorizedException">Credentials are invalid or the account is inactive.</exception>
     /// <response code="200">Authentication succeeded.</response>
     /// <response code="401">Invalid email or password.</response>
     /// <response code="429">Login rate limit exceeded; inspect <c>Retry-After</c>.</response>
@@ -60,9 +71,17 @@ public sealed class AuthController(IMediator mediator, AuthCookieService cookies
     }
 
     /// <summary>Rotates the active refresh token and returns a fresh JWT access token.</summary>
-    /// <remarks>Reusing an already revoked refresh token revokes the entire token family immediately.</remarks>
+    /// <param name="request">Optional body containing the refresh token when the HttpOnly cookie is absent.</param>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>The user profile with a newly issued access token (and rotated cookie).</returns>
+    /// <remarks>
+    /// Token is resolved from the <see cref="AuthCookieService.RefreshCookieName"/> cookie first, then from <paramref name="request"/>.
+    /// Presenting a previously revoked token triggers reuse detection in <see cref="RefreshTokenCommandHandler"/>,
+    /// revokes the entire token family, and returns <c>errorCode: REFRESH_TOKEN_REUSED</c>.
+    /// </remarks>
+    /// <exception cref="UnauthorizedException">Refresh token is missing, invalid, expired, or reused.</exception>
     /// <response code="200">Token rotated successfully.</response>
-    /// <response code="401">Refresh token missing, invalid, expired, or reused.</response>
+    /// <response code="401">Refresh token missing, invalid, expired (<c>UNAUTHORIZED</c>), or compromised (<c>REFRESH_TOKEN_REUSED</c>).</response>
     [HttpPost("refresh")]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -77,6 +96,10 @@ public sealed class AuthController(IMediator mediator, AuthCookieService cookies
     }
 
     /// <summary>Revokes the current refresh token and clears the auth cookie.</summary>
+    /// <param name="request">Optional body containing the refresh token when the HttpOnly cookie is absent.</param>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>Empty <c>204 No Content</c> response.</returns>
+    /// <remarks>Idempotent: missing or already-revoked tokens still clear the cookie and return <c>204</c>.</remarks>
     /// <response code="204">Session terminated.</response>
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -91,6 +114,10 @@ public sealed class AuthController(IMediator mediator, AuthCookieService cookies
     }
 
     /// <summary>Returns the profile of the currently authenticated user.</summary>
+    /// <param name="cancellationToken">Cancelled if the HTTP request is aborted by the client.</param>
+    /// <returns>The authenticated user's profile.</returns>
+    /// <remarks>Requires a valid <c>Authorization: Bearer &lt;token&gt;</c> header.</remarks>
+    /// <exception cref="UnauthorizedException">JWT is missing, malformed, or references an unknown user.</exception>
     /// <response code="200">Authenticated user profile.</response>
     /// <response code="401">Missing, invalid, or expired JWT access token.</response>
     [Authorize]

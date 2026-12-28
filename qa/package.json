@@ -13,6 +13,7 @@
     "test:a11y": "playwright test --project=a11y",
     "test:seo": "playwright test --project=seo",
     "test:security": "playwright test --project=security",
+    "test:all": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -21,6 +22,7 @@
     "@types/node": "22.15.2",
     "@types/pdf-parse": "1.1.5",
     "@types/pg": "8.11.11",
+    "allure-playwright": "^3.17.0",
     "typescript": "5.8.3"
   },
   "dependencies": {

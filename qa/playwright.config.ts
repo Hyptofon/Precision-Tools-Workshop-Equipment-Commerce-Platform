@@ -28,7 +28,11 @@ export default defineConfig({
     },
   },
   snapshotPathTemplate: '{testDir}/__snapshots__/{projectName}/{arg}{ext}',
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ['allure-playwright', { resultsDir: 'allure-results', detail: true, suiteTitle: true }],
+  ],
   globalSetup: require.resolve('./globalSetup'),
   use: {
     baseURL: apiBaseUrl,

@@ -17,9 +17,7 @@ public sealed class RegisterCommandHandler(
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         if (await repository.EmailExistsAsync(normalizedEmail, cancellationToken))
         {
-            throw new ConflictException(
-                $"An account with email '{normalizedEmail}' already exists.",
-                TorqErrorCodes.EmailAlreadyExists);
+            throw ConflictException.EmailAlreadyExists(normalizedEmail);
         }
 
         // Always force Customer role on self-registration (never trust client-supplied role).

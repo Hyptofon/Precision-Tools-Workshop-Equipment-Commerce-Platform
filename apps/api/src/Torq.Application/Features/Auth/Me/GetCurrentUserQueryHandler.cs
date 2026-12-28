@@ -10,7 +10,7 @@ public sealed class GetCurrentUserQueryHandler(IAuthRepository repository)
     public async Task<UserProfileDto> Handle(GetCurrentUserQuery request, CancellationToken cancellationToken)
     {
         var user = await repository.GetUserByIdAsync(request.UserId, cancellationToken)
-            ?? throw new UnauthorizedAccessDomainException("User account not found.");
+            ?? throw UnauthorizedAccessDomainException.UserNotFound();
 
         return new UserProfileDto(
             user.Id,

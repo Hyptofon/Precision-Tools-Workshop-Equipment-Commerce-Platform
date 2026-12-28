@@ -119,7 +119,7 @@ public sealed class AuthController(
         var sub = User.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(sub, out var userId))
         {
-            throw new UnauthorizedAccessDomainException("Invalid access token.");
+            throw UnauthorizedAccessDomainException.InvalidAccessToken();
         }
 
         var profile = await mediator.Send(new GetCurrentUserQuery(userId), cancellationToken);

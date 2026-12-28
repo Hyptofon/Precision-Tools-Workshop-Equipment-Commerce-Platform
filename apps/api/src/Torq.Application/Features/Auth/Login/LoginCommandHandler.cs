@@ -17,7 +17,7 @@ public sealed class LoginCommandHandler(
 
         if (user is null || !user.IsActive || !passwordHasher.Verify(request.Password, user.PasswordHash))
         {
-            throw new UnauthorizedAccessDomainException("Invalid email or password.");
+            throw UnauthorizedAccessDomainException.InvalidCredentials();
         }
 
         var (accessToken, accessExpiresAt) = tokenService.CreateAccessToken(user);

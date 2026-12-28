@@ -163,3 +163,14 @@ When `ASPNETCORE_ENVIRONMENT=Testing`, the following QA harness hooks are enable
   - `k6/checkout-load.js` (`10 VUs × 2`, `20` real transactional orders, `0.00%` error rate): **`p(95) = 148.08 ms`** (`< 450 ms`).
   - `lhci/lighthouserc.json`: Lighthouse CI config for `/`, `/catalog`, `/products/knipex-cobra-250` (`perf >= 0.85`, `a11y >= 0.95`, `best-practices >= 0.90`, `seo >= 0.95`, `LCP < 2500ms`, `CLS < 0.1`, `TBT < 200ms`). Not executed locally because `lhci` is not installed on host (wired for CI / Phase 6).
 - **Known Scope Gap (Honest Tech Debt):** Rate limiting in v1 is enforced on `/api/v1/auth/login` (`LoginRateLimitFilter`, `5 req / 60s`); TZ Section 12 limits for `/api/v1/orders` (`10 req / 60s`) and public catalog (`120 req / 60s`) are not yet implemented.
+
+## 12. Phase 6 CI/CD, Allure Reporting & Ops Documentation
+
+- **GitHub Actions CI (`.github/workflows/ci.yml`):**
+  - `api`: .NET 9 restore, Release build, `Torq.UnitTests`, and `Torq.IntegrationTests` (Testcontainers PG16/Redis7).
+  - `web`: `npm ci`, ESLint, `tsc --noEmit`, Vitest unit suite, and production Next.js build.
+  - `qa-e2e`: boots `docker/docker-compose.qa.yml`, runs full Playwright L3–L9 suite inside `mcr.microsoft.com/playwright:v1.62.1-noble` (using `qa/scripts/docker-forward.js`), uploads `playwright-report` and `allure-results` artifacts.
+  - `allure-pages`: on pushes to `main`, generates Allure HTML via `allure-commandline` and deploys to GitHub Pages.
+- **Manual Security & Performance Workflow (`.github/workflows/perf-security.yml`):** On-demand `workflow_dispatch` job running OWASP ZAP Baseline, `k6` (`catalog-load.js`, `checkout-load.js`), and Lighthouse CI (`qa/perf/lhci/lighthouserc.json`).
+- **Allure Integration (`qa/playwright.config.ts`):** Added `allure-playwright@3.17.0` alongside HTML/list reporters, outputting to git-ignored `qa/allure-results/`.
+- **Manual QA & Ops Artifacts (`/docs`):** `test-plan.md`, `test-strategy.md`, `traceability-matrix.md`, `checklists/*`, `postman/*`, `runbook.md`, `rollback.md`, `slo.md`, `security.md`, and `adr/0001-versioned-redis-cache-and-outbox.md`.

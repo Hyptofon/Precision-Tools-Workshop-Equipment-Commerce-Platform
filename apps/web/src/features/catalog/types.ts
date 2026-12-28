@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { ApiResult } from "@/lib/http/types";
 import type {
   catalogFacetSchema,
   pagedProductsSchema,
@@ -13,6 +14,11 @@ export type CatalogFacet = z.infer<typeof catalogFacetSchema>;
 
 export type CatalogSort = "newest" | "price_asc" | "price_desc" | "name_asc";
 
+export interface CatalogSortOption {
+  value: CatalogSort;
+  label: string;
+}
+
 export interface CatalogQueryParams {
   q?: string;
   categorySlug?: string[];
@@ -25,9 +31,10 @@ export interface CatalogQueryParams {
   pageSize?: number;
 }
 
-export interface ApiResult<T> {
-  data: T | null;
-  error: string | null;
-  status: number;
-  cacheStatus: string | null;
+/** Dependency-inversion contract for catalog API data access. */
+export interface CatalogApiService {
+  fetchProducts(params: CatalogQueryParams): Promise<ApiResult<PagedProducts>>;
+  fetchProductBySlug(slug: string): Promise<ApiResult<ProductDetail>>;
+  fetchCategories(): Promise<ApiResult<CatalogFacet[]>>;
+  fetchBrands(): Promise<ApiResult<CatalogFacet[]>>;
 }

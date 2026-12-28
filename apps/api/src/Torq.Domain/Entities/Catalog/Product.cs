@@ -2,58 +2,6 @@ using Torq.Domain.Exceptions;
 
 namespace Torq.Domain.Entities;
 
-public sealed class Category
-{
-    public Guid Id { get; private set; }
-    public string Name { get; private set; } = string.Empty;
-    public string Slug { get; private set; } = string.Empty;
-    public DateTimeOffset CreatedAt { get; private set; }
-
-    private Category() { }
-
-    public static Category Create(string name, string slug, Guid? id = null)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new DomainRuleException("Category name is required.");
-        if (string.IsNullOrWhiteSpace(slug))
-            throw new DomainRuleException("Category slug is required.");
-
-        return new Category
-        {
-            Id = id ?? Guid.CreateVersion7(),
-            Name = name.Trim(),
-            Slug = slug.Trim().ToLowerInvariant(),
-            CreatedAt = DateTimeOffset.UtcNow
-        };
-    }
-}
-
-public sealed class Brand
-{
-    public Guid Id { get; private set; }
-    public string Name { get; private set; } = string.Empty;
-    public string Slug { get; private set; } = string.Empty;
-    public DateTimeOffset CreatedAt { get; private set; }
-
-    private Brand() { }
-
-    public static Brand Create(string name, string slug, Guid? id = null)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new DomainRuleException("Brand name is required.");
-        if (string.IsNullOrWhiteSpace(slug))
-            throw new DomainRuleException("Brand slug is required.");
-
-        return new Brand
-        {
-            Id = id ?? Guid.CreateVersion7(),
-            Name = name.Trim(),
-            Slug = slug.Trim().ToLowerInvariant(),
-            CreatedAt = DateTimeOffset.UtcNow
-        };
-    }
-}
-
 public sealed class Product
 {
     public Guid Id { get; private set; }
@@ -158,6 +106,10 @@ public sealed class Product
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>
+    /// Deducts stock and increments the optimistic concurrency version. Throws <see cref="InsufficientStockException"/>
+    /// if the deduction would make stock negative.
+    /// </summary>
     public void DeductStock(int quantity)
     {
         if (quantity <= 0)
@@ -171,6 +123,7 @@ public sealed class Product
         UpdatedAt = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>Restores stock (for example, when an order is cancelled) and increments the version token.</summary>
     public void RestoreStock(int quantity)
     {
         if (quantity <= 0)

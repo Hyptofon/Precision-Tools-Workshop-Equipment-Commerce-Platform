@@ -1,5 +1,6 @@
 namespace Torq.Domain.Constants;
 
+/// <summary>Stable machine-readable error codes returned in RFC 7807 Problem Details.</summary>
 public static class TorqErrorCodes
 {
     public const string ValidationError = "VALIDATION_ERROR";
@@ -15,24 +16,4 @@ public static class TorqErrorCodes
     public const string PaymentGatewayError = "PAYMENT_GATEWAY_ERROR";
     public const string InternalError = "INTERNAL_ERROR";
     public const string ServiceUnavailable = "SERVICE_UNAVAILABLE";
-}
-
-public static class TorqCacheKeys
-{
-    public const string CatalogVersion = "torq:catalog:version";
-
-    public static string CatalogList(long version, string queryHash) =>
-        $"torq:catalog:v{version}:list:{queryHash}";
-
-    public static string CatalogFacets(long version) =>
-        $"torq:catalog:facets:v{version}";
-
-    public static string ProductBySlug(string slug) =>
-        $"torq:product:slug:{slug.Trim().ToLowerInvariant()}";
-
-    public static string RateLimit(string bucket, string identity) =>
-        $"torq:ratelimit:{bucket}:{identity}";
-
-    public static string IdempotencyLock(Guid userId, string key) =>
-        $"torq:lock:idempotency:{userId}:{key}";
 }
